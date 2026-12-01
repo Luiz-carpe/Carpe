@@ -16,7 +16,8 @@ https://claude.ai/artifact/464ZVG7AE2rmrE9AqHwnCr
 cd memora/testes
 npm install
 npx playwright install chromium   # só se o Chromium do Playwright ainda não estiver instalado
-node e2e.js all                   # ou: web | ipad | sync | limits | migra | extra | gerar | cartoes | pastas | organizar
+node e2e.js all                   # ou: web | ipad | sync | limits | migra | extra | gerar | cartoes | pastas | organizar | horarios
+node e2e.js ano                   # teste de carga: um ano de uso pesado (fora do "all")
 ```
 
 ## Simulados inéditos com IA
@@ -78,6 +79,15 @@ Nada muda antes de tocar em "Mover". Desfazer devolve os cartões e apaga as sub
 
 No banco de dados, uma subpasta é um baralho com `parent` apontando para a pasta principal. Uma subpasta cuja
 pasta sumiu (por exemplo, apagada em outro aparelho) passa a aparecer como pasta principal, e nada se perde.
+
+## Horários feitos
+
+Cada bloco da aba Horários tem um quadradinho ao lado do nome da atividade, e os blocos de hoje também aparecem
+com ele no Painel. Tocar no quadradinho marca o bloco como feito; tocar no resto do bloco continua abrindo o
+editor. O cabeçalho mostra quantos blocos foram feitos na semana.
+
+A rotina se repete toda semana, então a marca é guardada pela data daquele dia (`done` no bloco, com as últimas
+10 semanas) e cada semana nova começa sem marcas.
 
 ## Cartões criados pela IA
 

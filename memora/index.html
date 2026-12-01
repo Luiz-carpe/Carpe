@@ -108,6 +108,13 @@ textarea{resize:vertical;min-height:80px}
 .blk{border-radius:8px;padding:6px 8px;background:var(--panel2);border-left:3px solid var(--c,var(--accent));cursor:pointer;font-size:.82rem}
 .blk b{display:block;font-weight:600;overflow-wrap:anywhere}
 .blk span{color:var(--muted);font-family:var(--f-mono);font-size:.74rem}
+.blkt{display:flex;gap:6px;align-items:flex-start;justify-content:space-between}
+.bchk{position:relative;flex:none;width:18px;height:18px;margin-top:1px;border-radius:5px;border:1.5px solid var(--muted);background:transparent;cursor:pointer;padding:0;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+.bchk::before{content:"";position:absolute;inset:-9px}
+.bchk.on{background:var(--c,var(--ok));border-color:var(--c,var(--ok))}
+.bchk.on::after{content:"";width:8px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.blk.done b{text-decoration:line-through;color:var(--muted)}
+.blkrow.bdone .grow{text-decoration:line-through;color:var(--muted)}
 .scroll-x{overflow-x:auto}
 /* flashcards */
 .deck{display:flex;flex-direction:column;gap:10px}
@@ -1360,7 +1367,7 @@ VIEWS.painel = () => {
   </div>
   <div class="grid g2">
     <div class="card"><div class="ttl"><h2>Hoje na agenda</h2><a class="btn sm ghost" href="#horarios">Ver semana</a></div>
-      ${blocks.length ? `<div class="list">${blocks.map(b => `<div class="item"><span class="mono" style="color:var(--muted)">${esc(b.start)}–${esc(b.end)}</span><div class="grow t">${esc(b.title || b.subject)}</div>${subjPill(b.subject)}</div>`).join("")}</div>` : `<div class="empty">Nada marcado para ${WDL[todayWd()].toLowerCase()}. Monte sua rotina em Horários.</div>`}</div>
+      ${blocks.length ? `<div class="list">${blocks.map(b => `<div class="item blkrow ${blkDone(b, dkey()) ? "bdone" : ""}" style="--c:${esc(subjColor(b.subject))}">${blkChk(b, dkey(), `${b.title || b.subject || "Bloco"} de hoje feito`)}<span class="mono" style="color:var(--muted)">${esc(b.start)}–${esc(b.end)}</span><div class="grow t">${esc(b.title || b.subject)}</div>${subjPill(b.subject)}</div>`).join("")}</div>` : `<div class="empty">Nada marcado para ${WDL[todayWd()].toLowerCase()}. Monte sua rotina em Horários.</div>`}</div>
     <div class="card"><div class="ttl"><h2>Tempo gasto nas tarefas</h2><a class="btn sm ghost" href="#pendencias">Pendências</a></div>
       ${donut(taskBySubject(), { fmt: fmtShort, empty: "Toque numa pendência para começar a fazê-la. O tempo gasto aparece aqui, separado do tempo de estudo.", aria: "Tempo gasto nas tarefas por matéria" })}</div>
   </div>
@@ -1374,6 +1381,7 @@ VIEWS.painel = () => {
   </div>`;
 };
 BIND.painel = v => {
+  bindBlkChecks(v);
   bindCommon(v); bindTasks(v);
   v.querySelectorAll("#pieR button").forEach(b => b.onclick = () => { pieRange = +b.dataset.v; render(); });
   $("#editGoal").onclick = editGoal;
@@ -1572,18 +1580,33 @@ BIND.provas = v => {
 };
 
 /* ---- Horários ---- */
+/* bloco feito: a marca vale para a data daquela semana (a rotina se repete; cada semana começa sem marcas) */
+const weekDay = d => { const t = new Date(); t.setHours(12, 0, 0, 0); t.setDate(t.getDate() - todayWd() + d); return dkey(t); };
+const blkDone = (b, k) => !!(b && isPlain(b.done) && b.done[k]);
+function toggleBlk(b, k) {
+  const done = isPlain(b.done) ? { ...b.done } : {};
+  if (done[k]) delete done[k]; else done[k] = Date.now();
+  const lim = dkey(new Date(Date.now() - 70 * DAY)); Object.keys(done).forEach(x => { if (x < lim) delete done[x]; });   // guarda só as últimas 10 semanas
+  b.done = done; commit("agenda");
+}
+const blkChk = (b, k, label) => { const on = blkDone(b, k); return `<button class="bchk ${on ? "on" : ""}" data-bdone="${esc(b.id)}" data-k="${k}" role="checkbox" aria-checked="${on}" aria-label="${esc(label)}" title="${on ? "Feito" : "Marcar como feito"}"></button>`; };
+function bindBlkChecks(v) {
+  v.querySelectorAll("[data-bdone]").forEach(c => c.onclick = e => { e.stopPropagation(); const b = S.agenda.find(x => x.id === c.dataset.bdone); if (!b) return; toggleBlk(b, c.dataset.k); render(); });
+}
 VIEWS.horarios = () => {
   const tw = todayWd(); let total = 0;
+  const doneN = S.agenda.filter(b => blkDone(b, weekDay(b.day))).length;
   S.agenda.forEach(b => { const [h1, m1] = b.start.split(":").map(Number), [h2, m2] = b.end.split(":").map(Number); total += Math.max(0, (h2 * 60 + m2) - (h1 * 60 + m1)); });
-  return `<div class="head"><div><h1>Horários da semana</h1><p>${S.agenda.length} blocos · ${fmtHM(total * 60)} planejadas por semana</p></div>
+  return `<div class="head"><div><h1>Horários da semana</h1><p>${S.agenda.length} blocos · ${fmtHM(total * 60)} planejadas por semana${S.agenda.length ? ` · <span id="blkDoneN">${doneN} de ${S.agenda.length} feitos nesta semana</span>` : ""}</p></div>
   <div class="row"><button class="btn" id="aiPlan">${ico("ia")}Montar rotina com IA</button><button class="btn pri" id="addBlk">${ico("plus")}Novo bloco</button></div></div>
   <div class="week">${WDL.map((n, d) => { const bl = S.agenda.filter(b => b.day === d).sort((a, b) => a.start.localeCompare(b.start));
-    return `<div class="day ${d === tw ? "today" : ""}"><h3>${n}<button class="icon-btn" data-add="${d}" aria-label="Adicionar em ${n}">${ico("plus")}</button></h3>${bl.map(b => `<div class="blk" data-blk="${b.id}" style="--c:${esc(subjColor(b.subject))}"><span>${esc(b.start)}–${esc(b.end)}</span><b>${esc(b.title || b.subject || "Bloco")}</b>${b.title && b.subject ? `<span style="font-family:var(--f-body)">${esc(b.subject)}</span>` : ""}</div>`).join("") || `<div class="sub">livre</div>`}</div>`; }).join("")}</div>`;
+    return `<div class="day ${d === tw ? "today" : ""}"><h3>${n}<button class="icon-btn" data-add="${d}" aria-label="Adicionar em ${n}">${ico("plus")}</button></h3>${bl.map(b => `<div class="blk ${blkDone(b, weekDay(d)) ? "done" : ""}" data-blk="${b.id}" style="--c:${esc(subjColor(b.subject))}"><span>${esc(b.start)}–${esc(b.end)}</span><div class="blkt"><b>${esc(b.title || b.subject || "Bloco")}</b>${blkChk(b, weekDay(d), `${b.title || b.subject || "Bloco"} de ${n.toLowerCase()} feito`)}</div>${b.title && b.subject ? `<span style="font-family:var(--f-body)">${esc(b.subject)}</span>` : ""}</div>`).join("") || `<div class="sub">livre</div>`}</div>`; }).join("")}</div>`;
 };
 BIND.horarios = v => {
   $("#addBlk").onclick = () => editBlock({ day: todayWd() });
   v.querySelectorAll("[data-add]").forEach(b => b.onclick = () => editBlock({ day: +b.dataset.add }));
   v.querySelectorAll("[data-blk]").forEach(b => b.onclick = () => editBlock(S.agenda.find(x => x.id === b.dataset.blk)));
+  bindBlkChecks(v);
   $("#aiPlan").onclick = aiPlanner;
 };
 function editBlock(b) {
