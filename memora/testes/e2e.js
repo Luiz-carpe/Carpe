@@ -1,4 +1,4 @@
-// Bateria completa: node e2e.js [web|ipad|sync|limits|migra|extra|gerar|cartoes|pastas|organizar|horarios|all|ano]
+// Bateria completa: node e2e.js [web|ipad|sync|limits|migra|extra|gerar|cartoes|pastas|organizar|horarios|pendencias|all|ano]
 const fs = require("fs"); const path = require("path");
 const H = require("./harness"); const { Cloud, openDevice, reload, ev, cloudReady, settle, sleep, R, ok, section, step } = H;
 const { walkthrough, U } = require("./walkthrough");
@@ -334,6 +334,7 @@ async function scenarioExtra(browser, files) {
     if (which === "pastas" || which === "all") await require("./pastas").scenarioPastas(browser);
     if (which === "organizar" || which === "all") await require("./organizar").scenarioOrganizar(browser);
     if (which === "horarios" || which === "all") await require("./horarios").scenarioHorarios(browser);
+    if (which === "pendencias" || which === "all") await require("./pendencias").scenarioPendencias(browser);
     if (which === "ano") await require("./ano").scenarioAno(browser);   // teste de carga: um ano de uso pesado (não entra no "all")
   } catch (e) { R.fail.push("EXCEÇÃO GERAL: " + (e.stack || e)); console.log(e); }
   await browser.close();
