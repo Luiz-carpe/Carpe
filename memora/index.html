@@ -617,7 +617,7 @@ function applyRemote(doc, body, md) {
     if (!r._d && !m.del) {
       const remote = strip(r); const cur = KINDS[kind].get(id);
       if (cur !== undefined && (p.b ? !same(remote, p.b) : !same(remote, cur))) {   // outro aparelho mudou o item depois da base desta edição
-        const merged = merge3(p.b, clone(cur), remote);
+        const merged = merge3(p.b, clone(cur), remote, true);   // a edição deste aparelho é mais nova que a que chegou
         if (!same(merged, cur)) { KINDS[kind].put(id, fixItem(kind, clone(merged))); m.u = stamp(); m.h = dataHash(KINDS[kind].get(id)); ch++; }
         p.b = clone(remote); p.s = 0; Store.pend(key); continue;
       }
@@ -668,14 +668,14 @@ function healDoc(doc, items) {
   }
 }
 /* fusão de três vias: mantém o que cada aparelho mudou em relação à base comum */
-function merge3(b, l, r) {
+function merge3(b, l, r, pl) {   // pl: a versão deste aparelho é a mais recente
   if (same(l, r)) return l;
   if (b !== undefined && b !== null) { if (same(b, l)) return r; if (same(b, r)) return l; }
   if (isPlain(l) && isPlain(r)) {
     const out = {}; const bo = isPlain(b) ? b : null;
     for (const k of new Set([...Object.keys(r), ...Object.keys(l)])) {
       const inL = l[k] !== undefined, inR = r[k] !== undefined, bv = bo ? bo[k] : undefined;
-      if (inL && inR) out[k] = merge3(bv, l[k], r[k]);
+      if (inL && inR) out[k] = merge3(bv, l[k], r[k], pl);
       else if (inL) { if (bo && bv !== undefined && same(bv, l[k])) continue; out[k] = l[k]; }
       else if (inR) { if (bo && bv !== undefined && same(bv, r[k])) continue; out[k] = r[k]; }
     }
@@ -689,15 +689,15 @@ function merge3(b, l, r) {
       const out = [];
       for (const id of [...rm.keys(), ...[...lm.keys()].filter(k => !rm.has(k))]) {
         const inL = lm.has(id), inR = rm.has(id);
-        if (inL && inR) out.push(merge3(bm.get(id), lm.get(id), rm.get(id)));
+        if (inL && inR) out.push(merge3(bm.get(id), lm.get(id), rm.get(id), pl));
         else if (inR) { if (bm.has(id) && same(bm.get(id), rm.get(id))) continue; out.push(rm.get(id)); }
         else { if (bm.has(id) && same(bm.get(id), lm.get(id))) continue; out.push(lm.get(id)); }
       }
       return out;
     }
-    if (Array.isArray(b) && b.length === l.length && l.length === r.length) return l.map((x, i) => merge3(b[i], x, r[i]));
+    if (Array.isArray(b) && b.length === l.length && l.length === r.length) return l.map((x, i) => merge3(b[i], x, r[i], pl));
   }
-  return r;
+  return pl ? l : r;
 }
 
 /* ---- cópia local (IndexedDB; se o navegador não deixar, localStorage) ---- */
@@ -803,6 +803,7 @@ const Cloud = {
     this.unsub = this.col.onSnapshot(qs => this.onSnap(qs), e => this.onErr(e));
   },
   onSnap(qs) {
+    if (typeof flushSimSoon === "function") flushSimSoon();   // o que o aluno digitou entra antes, e é fundido com o que chegou
     let ch = 0;
     for (const c of qs.docChanges()) {
       const doc = c.doc.id;
@@ -975,9 +976,14 @@ const typing = () => /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagNam
 function remoteChanged() {
   applyTheme(); if (aiJob() && !genBusy) aiJobSoon(); dedupeJobs();
   clearTimeout(rerenderT);
-  rerenderT = setTimeout(() => { if ($(".ov") || typing()) { rerenderWanted = true; renderNav(); } else { rerenderWanted = false; render(); } }, 150);
+  const go = () => { if (touchBusy()) { rerenderT = setTimeout(go, 250); return; } if ($(".ov") || typing()) { rerenderWanted = true; renderNav(); } else { rerenderWanted = false; render(); } };
+  rerenderT = setTimeout(go, 150);
 }
-document.addEventListener("focusout", () => { if (rerenderWanted) setTimeout(() => { if (rerenderWanted && !$(".ov") && !typing()) { rerenderWanted = false; render(); } }, 500); });
+let ptrDown = false, ptrAt = 0;
+const touchBusy = () => ptrDown || Date.now() - ptrAt < 450;
+["pointerdown", "touchstart", "mousedown"].forEach(t => document.addEventListener(t, () => { ptrDown = true; ptrAt = Date.now(); }, true));
+["pointerup", "pointercancel", "touchend", "touchcancel", "mouseup"].forEach(t => document.addEventListener(t, () => { ptrDown = false; ptrAt = Date.now(); }, true));
+document.addEventListener("focusout", () => { if (rerenderWanted) { const later = () => { if (touchBusy()) return setTimeout(later, 250); if (rerenderWanted && !$(".ov") && !typing()) { rerenderWanted = false; render(); } }; setTimeout(later, 500); } });
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") { if (simTake) takePause(SIMS[simTake]); aiJobAway(); Store.flush(); Cloud.flush(); }
   else { pomoCheck(); aiJobBack(); if (simTake && route === "simulados" && simOpen === simTake && SIMS[simTake]) { takeResume(SIMS[simTake]); takeClock(); } Cloud.flush(); if (Cloud.ready) touchDevice(); if (Cloud.db && !Cloud.unsub && !Cloud.off) Cloud.listen(); }
@@ -2311,7 +2317,9 @@ const folderSims = id => liveSims().filter(s => s.folder === id).sort((a, b) => 
 const pctColor = p => p < 50 ? "var(--bad)" : p < 70 ? "var(--warn)" : "var(--ok)";
 const fmtSize = b => !b ? "" : b > 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
 let simSaveT = null;
-function commitSimSoon(s) { clearTimeout(simSaveT); simSaveT = setTimeout(() => commitSim(s), 500); }
+let simSaveS = null;
+function commitSimSoon(s) { clearTimeout(simSaveT); simSaveS = s; simSaveT = setTimeout(() => { simSaveT = null; simSaveS = null; commitSim(s); }, 500); }
+function flushSimSoon() { if (simSaveT && simSaveS) { const s = simSaveS; clearTimeout(simSaveT); simSaveT = null; simSaveS = null; commitSim(s); } }
 function parseRanges(txt, qn) {
   const out = new Array(qn).fill("");
   String(txt || "").split(/\n/).forEach(l => {
@@ -2504,11 +2512,11 @@ function bindSim(v, s) {
   }));
   // question rows
   v.querySelectorAll("[data-q]").forEach(row => {
-    const x = s.q[+row.dataset.q];
-    row.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { x.r = x.r === b.dataset.r ? "" : b.dataset.r; commitSim(s); render(); });
-    row.querySelector("[data-f=s]").onchange = e => { x.s = e.target.value; commitSim(s); render(); };
-    row.querySelector("[data-f=g]").onchange = e => { x.g = e.target.checked; commitSim(s); render(); };
-    row.querySelectorAll("input[type=text]").forEach(inp => inp.oninput = () => { x[inp.dataset.f] = inp.value; commitSimSoon(s); });
+    const i = +row.dataset.q; const X = () => s.q[i];   // nunca guardar a questão: a nuvem pode trocar a lista enquanto a tela está aberta
+    row.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { const x = X(); if (!x) return; flushSimSoon(); x.r = x.r === b.dataset.r ? "" : b.dataset.r; commitSim(s); render(); });
+    row.querySelector("[data-f=s]").onchange = e => { const x = X(); if (!x) return; x.s = e.target.value; commitSim(s); render(); };
+    row.querySelector("[data-f=g]").onchange = e => { const x = X(); if (!x) return; x.g = e.target.checked; commitSim(s); render(); };
+    row.querySelectorAll("input[type=text]").forEach(inp => { inp.oninput = () => { const x = X(); if (!x) return; x[inp.dataset.f] = inp.value; commitSimSoon(s); }; inp.onblur = () => flushSimSoon(); });
     row.querySelector("[data-ai]").onclick = () => resolveQuestion(s, +row.dataset.q);
     const qv = row.querySelector("[data-qv]"); if (qv) qv.onclick = () => questionModal(s, +row.dataset.q);
   });
@@ -3101,7 +3109,7 @@ function questionModal(s, i) {
   <p class="sub" style="margin:0">Achou um erro na questão, como duas alternativas certas ou nenhuma? Anule para ela não contar na nota.</p>
   <div class="row end"><button class="btn ghost danger" data-an style="margin-right:auto">${x.an ? "Desfazer anulação" : "Anular questão"}</button><button class="btn" data-exp>${ico("ia")}Explicar melhor</button><button class="btn pri" data-x>Fechar</button></div>`, (m, close) => {
     m.querySelector("[data-x]").onclick = close;
-    m.querySelector("[data-an]").onclick = () => { x.an = x.an ? 0 : 1; if (!x.an && takeDone(s)) { x.k = Q.k; x.r = !x.m ? "b" : x.m === x.k ? "c" : "e"; } commitSim(s); close(); render(); toast(x.an ? "Questão anulada: ela não conta mais na nota" : "Anulação desfeita"); };
+    m.querySelector("[data-an]").onclick = () => { const x = s.q[i]; if (!x) return close(); x.an = x.an ? 0 : 1; if (!x.an && takeDone(s)) { x.k = Q.k; x.r = !x.m ? "b" : x.m === x.k ? "c" : "e"; } commitSim(s); close(); render(); toast(x.an ? "Questão anulada: ela não conta mais na nota" : "Anulação desfeita"); };
     m.querySelector("[data-exp]").onclick = () => { close(); resolveQuestion(s, i); };
   });
 }
