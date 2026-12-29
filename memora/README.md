@@ -16,7 +16,7 @@ https://claude.ai/artifact/464ZVG7AE2rmrE9AqHwnCr
 cd memora/testes
 npm install
 npx playwright install chromium   # só se o Chromium do Playwright ainda não estiver instalado
-node e2e.js all                   # ou: web | ipad | sync | limits | migra | extra | gerar | cartoes | pastas | organizar | horarios | prioridades | pendencias | simulados
+node e2e.js all                   # ou: web | ipad | sync | limits | migra | extra | gerar | cartoes | pastas | organizar | horarios | prioridades | pendencias | simulados | redacao
 node e2e.js ano                   # teste de carga: um ano de uso pesado (fora do "all")
 ```
 
@@ -41,6 +41,25 @@ e arquivo HTML para imprimir com folha de respostas e gabarito.
 
 As questões ficam em blocos próprios na nuvem (`qst.<simulado>.<n>`, 10 por bloco), separados do simulado. Um
 ENEM completo, com 180 questões e redação, ocupa 18 blocos de cerca de 25 KB.
+
+## Correção de redação com IA
+
+No cartão Redação de cada simulado, "Corrigir com IA" recebe o tema e o texto digitado, colado ou transcrito de
+fotos da folha.
+
+- **Fotos:** a IA transcreve sem corrigir os erros do aluno e marca `[ilegível]` onde não consegue ler. O aluno
+  confere a transcrição antes de pedir a nota. As fotos não ficam salvas.
+- **Resultado:** nota de 0 a 200 em cada uma das 5 competências do ENEM, com justificativa, trechos do texto e o
+  que melhorar. O app arredonda para múltiplos de 40, aplica anulação e tangenciamento (competências 2, 3 e 5 até
+  40) e descarta trechos citados que não existem no texto. Os níveis seguem, resumidos, a Cartilha do Participante
+  do ENEM 2026 (Inep).
+- **É uma estimativa:** a tela sempre diz "Nota estimada por IA, não é a nota oficial". Simulados de outras provas
+  também usam os critérios do ENEM, com aviso.
+- **Dados:** as correções ficam em `essayAI` no simulado (as 5 mais recentes), separadas da nota registrada à mão
+  (`essay`), que elas nunca alteram. Nos gráficos vale a nota registrada à mão; sem ela, a estimativa mais recente,
+  marcada com ≈. O texto ainda não corrigido fica guardado em `essayDraft`.
+
+Os testes usam uma IA simulada: verificam o fluxo, não a precisão da nota.
 
 ## Pastas e subpastas de flashcards
 
