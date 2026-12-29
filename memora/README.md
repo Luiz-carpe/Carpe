@@ -16,7 +16,7 @@ https://claude.ai/artifact/464ZVG7AE2rmrE9AqHwnCr
 cd memora/testes
 npm install
 npx playwright install chromium   # só se o Chromium do Playwright ainda não estiver instalado
-node e2e.js all                   # ou: web | ipad | sync | limits | migra | extra | gerar | cartoes | pastas | organizar | horarios | pendencias | simulados
+node e2e.js all                   # ou: web | ipad | sync | limits | migra | extra | gerar | cartoes | pastas | organizar | horarios | prioridades | pendencias | simulados
 node e2e.js ano                   # teste de carga: um ano de uso pesado (fora do "all")
 ```
 
@@ -88,6 +88,21 @@ editor. O cabeçalho mostra quantos blocos foram feitos na semana.
 
 A rotina se repete toda semana, então a marca é guardada pela data daquele dia (`done` no bloco, com as últimas
 10 semanas) e cada semana nova começa sem marcas.
+
+## Rotina com IA a partir dos erros
+
+"Montar rotina com IA", em Horários, mostra o que priorizar antes de gerar a rotina e envia essa lista à IA.
+
+- **De onde vêm os erros:** questões erradas, em branco ou acertadas no chute nos simulados, caderno de erros e
+  cartões com pelo menos um erro. A mesma questão no simulado e no caderno conta uma vez. Erro revisado pesa menos.
+- **Ordem das matérias:** proporção de erros vezes o peso da matéria na prova escolhida em "Mirar em" (Famerp, ENEM,
+  Fuvest, Unesp ou a média). No automático, vale a próxima prova cadastrada.
+- **Ordem dos assuntos, dentro da matéria:** quantidade de erros vezes a frequência do assunto na prova. O que não
+  está nos levantamentos fica com peso neutro.
+- **Pesos e fontes:** ficam em `AIMS` e `TOPICS`, no `index.html`, e as fontes aparecem na janela. O campo `est` diz o
+  que é estimativa. Revise a cada ano, quando saírem os editais.
+
+A lista é calculada na hora e não altera nenhum registro. Só a prova escolhida é guardada (`settings.plAim`).
 
 ## Cartões criados pela IA
 
