@@ -2282,24 +2282,206 @@ function genDeckFor(f, out) {
   }
   return deck;
 }
+/* ---- Prioridades de estudo: erros (simulados + caderno + cartões) x peso na prova. Só lê os dados, nunca grava. ----
+   w = % da nota final por matéria (o que falta para 100 é a redação ou matéria fora da lista). est = o que é estimativa. */
+const AIM_TOPIC_SRC = {
+  enem: ["Aprova Total, ENEM 2016 a 2025", "https://aprovatotal.com.br/assuntos-mais-cobrados-no-enem/"],
+  fuvest: ["Aprova Total, Fuvest 2012 a 2026", "https://aprovatotal.com.br/como-a-biologia-e-cobrada-na-fuvest/"],
+  unesp: ["Aprova Total, Unesp 1ª fase 2016 a 2026", "https://aprovatotal.com.br/o-que-mais-cai-na-unesp/"]
+};
+const AIMS = {
+  famerp: { label: "Famerp", re: /famerp/, topics: "unesp", w: { biologia: 22.25, quimica: 18.25, fisica: 18.25, matematica: 6.25, geografia: 6.25, historia: 6.25, portugues: 6.25, ingles: 6.25 },
+    src: ["Edital Famerp 2027", "https://www.blogdovestibular.com/wp-content/uploads/2026/08/edital-vestibular-2027-famerp.pdf"], est: "Não há levantamento de assuntos da Famerp: uso o da Unesp, que também é feita pela Vunesp." },
+  enem: { label: "ENEM", re: /\benem\b/, topics: "enem", w: { biologia: 8.2, quimica: 8.2, fisica: 8.2, matematica: 15.9, portugues: 17, ingles: 2.1, espanhol: 2.1, historia: 3.9, geografia: 3.9, filosofia: 3.9, sociologia: 3.9 },
+    src: ["Pesos de Medicina no Sisu 2026, Sudeste", "https://www.blogdovestibular.com/sisu/pesos-de-medicina-no-sisu-2026.html"], est: "É a média das universidades do Sudeste. Cada uma tem o seu peso, e a divisão da área entre as matérias é estimada." },
+  fuvest: { label: "Fuvest", re: /fuvest|\busp\b/, topics: "fuvest", w: { portugues: 19.4, biologia: 11.1, quimica: 11.1, fisica: 11.1, geografia: 11.1, matematica: 2.8, historia: 2.8, ingles: 2.8, filosofia: 2.8, sociologia: 2.8 },
+    src: ["Guia de provas Fuvest 2027", "https://www.fuvest.br/wp-content/uploads/fuvest2027-guia-provas.pdf"], src2: ["Específicas de Medicina", "https://querobolsa.com.br/revista/materias-especificas-segunda-fase-fuvest-2027"], est: "O guia não diz quantas questões cada matéria tem na 1ª fase: dividi por igual entre as 12." },
+  unesp: { label: "Unesp", re: /\bunesp\b/, topics: "unesp", w: { biologia: 7.2, quimica: 7.2, fisica: 7.2, matematica: 7.2, historia: 7.2, geografia: 7.2, filosofia: 7.2, sociologia: 7.2, portugues: 11.5, ingles: 5.7 },
+    src: ["Cálculo da nota da Unesp", "https://querobolsa.com.br/revista/unesp-veja-como-e-calculada-a-nota-final"], src2: ["Questões por área", "https://vestibulares.estrategia.com/portal/enem-e-vestibulares/vestibulares/como-e-a-prova-do-vestibular-da-unesp/"], est: "As fontes dão o peso por área: a divisão entre as matérias de cada área é estimada." }
+};
+const SUBJ_LABEL = { biologia: "Biologia", quimica: "Química", fisica: "Física", matematica: "Matemática", portugues: "Português", ingles: "Inglês", espanhol: "Espanhol", historia: "História", geografia: "Geografia", filosofia: "Filosofia", sociologia: "Sociologia", natureza: "Ciências da Natureza", humanas: "Ciências Humanas", linguagens: "Linguagens" };
+const SUBJ_AREA = { natureza: ["biologia", "quimica", "fisica"], humanas: ["historia", "geografia", "filosofia", "sociologia"], linguagens: ["portugues", "ingles", "espanhol"] };
+/* [matéria, lista do levantamento, assunto, como reconhecer (texto sem acento), % enem, % fuvest, % unesp]; 0 = fora dos principais */
+const TOPICS = [
+  ["biologia", "bio", "Ecologia", /ecolog|ecossist|cadeias? aliment|teias? aliment|bioma|sucess\w+ ecol|ciclos? biogeo|relacoes ecol/, 26, 24.8, 10.8],
+  ["biologia", "bio", "Botânica", /botanic|vegetal|vegetais|meristema|xilema|floema|estomato|angiosperm|gimnosperm|briofita|pteridofita/, 7.1, 8.3, 10.8],
+  ["biologia", "bio", "Fisiologia humana", /fisiologia hum|sistema (digest|circulat|cardio|respirat|nervos|endocrin|excretor|urinari|imun)|hormoni|digestao|circulacao/, 7.7, 0, 11.4],
+  ["biologia", "bio", "Genética", /genetic|mendel|heranca|heredit|alelo|heredograma|\bdna\b|\brna\b/, 0, 9.6, 10.3],
+  ["biologia", "bio", "Evolução", /evoluc|darwin|lamarck|selecao natural|especiacao/, 0, 0, 7.6],
+  ["biologia", "bio", "Zoologia", /zoolog|artropod|molusco|cordado|anfibio|repte|\baves\b|mamifero|invertebrad/, 8.3, 7, 0],
+  ["biologia", "bio", "Microbiologia", /microbiolog|bacteri|\bvirus|viros|fungo/, 6.5, 10.2, 0],
+  ["biologia", "bio", "Bioenergética", /bioenerg|fotossint|respiracao celular|fermentac/, 7.1, 0, 0],
+  ["quimica", "qui", "Propriedades dos compostos orgânicos", /propriedades? d\w+ compostos? org/, 6.6, 0, 0],
+  ["quimica", "qui", "Moléculas e propriedades", /molecul|polaridade|ligac\w+ quimic|propriedades? d\w+ compost/, 8.6, 9.3, 10.3],
+  ["quimica", "qui", "Estequiometria", /estequio|rendimento|reagente limitante/, 7.9, 7.8, 7.4],
+  ["quimica", "qui", "Equilíbrio químico", /equilibrio|\bph\b|\bka\b|\bkc\b|le chatelier/, 0, 10.1, 8.1],
+  ["quimica", "qui", "Soluções", /soluc(ao|oes)|diluic|concentrac|molaridade|titulac/, 0, 0, 8.1],
+  ["quimica", "qui", "Termoquímica", /termoquim|entalpia|lei de hess/, 0, 0, 7.4],
+  ["quimica", "qui", "Reações orgânicas", /reac\w+ org|esterific|saponific/, 0, 9.3, 0],
+  ["quimica", "qui", "Átomos", /atomo|atomic|distribuicao eletron/, 0, 10.9, 0],
+  ["quimica", "qui", "Eletroquímica", /eletroquim|pilha|eletrolise|oxirreduc|\bnox\b/, 6.6, 0, 0],
+  ["quimica", "qui", "Separação de misturas", /separac\w+ de mistura|destilac|filtrac|decantac/, 6.6, 0, 0],
+  ["quimica", "qui", "Funções inorgânicas", /func\w+ inorg/, 6.6, 0, 0],
+  ["fisica", "fis", "Cinemática", /cinematic|\bmuv?\b|\bmruv?\b|queda livre|lancamento|velocidade media/, 11.4, 10.6, 18.2],
+  ["fisica", "fis", "Eletrodinâmica", /eletrodin|circuito|resist(or|encia)|lei de ohm|corrente eletrica(?!.*(induz|magnet))/, 21.1, 12.5, 14.7],
+  ["fisica", "fis", "Óptica", /optica|snell|refrac|espelho|lente/, 9.1, 0, 12.9],
+  ["fisica", "fis", "Termologia", /termolog|calor|temperatura|termodinam|dilatac|\bgas(es)?\b/, 16, 13.1, 10],
+  ["fisica", "fis", "Ondulatória", /ondulat|\bondas?\b|acustica|\bsom\b/, 13.7, 7.5, 8.2],
+  ["fisica", "fis", "Trabalho e energia", /energia (potencial|cinetica|mecanica)|trabalho e energia|conservac\w+ da energia/, 0, 11.9, 0],
+  ["matematica", "mat", "Matemática básica", /matematica basica|porcentag|razao e propor|proporc|regra de tres|fracao|fracoes/, 37.3, 18.9, 22.1],
+  ["matematica", "mat", "Funções", /func(ao|oes)|logaritm|exponencial/, 10.2, 11.9, 15.3],
+  ["matematica", "mat", "Geometria plana", /geometria plana|\bareas?\b|triangulo|poligono/, 7.7, 7.7, 15.3],
+  ["matematica", "mat", "Geometria espacial", /geometria espacial|volume|prisma|cilindro|piramide|\bcone|esfera/, 11.2, 10.5, 9.9],
+  ["matematica", "mat", "Probabilidade", /probabilid/, 0, 0, 9.9],
+  ["matematica", "mat", "Trigonometria", /trigonom|cosseno|\bseno\b|tangente/, 0, 9.8, 8.4],
+  ["matematica", "mat", "Estatística", /estatist|\bmedia\b|mediana|desvio padrao/, 11.2, 0, 0],
+  ["historia", "his", "Brasil Colônia", /brasil colon|colonizac\w+ do brasil|periodo colonial/, 11.8, 10.1, 14.9],
+  ["historia", "his", "Idade Moderna", /idade moderna|absolutis|iluminis|renasciment|reforma protestante/, 9.6, 14.3, 13.2],
+  ["historia", "his", "Idade Média", /idade media|feudal|medieval/, 10.3, 0, 0],
+  ["historia", "his", "Idade Antiga", /idade antiga|antiguidade|grecia antiga|roma antiga/, 0, 10.1, 0],
+  ["historia", "his", "Idade Contemporânea", /idade contemp|revolucao francesa|revolucao industrial/, 0, 0, 12],
+  ["historia", "his", "Brasil Monárquico", /brasil monarq|brasil imper|imperio do brasil|(primeiro|segundo) reinado/, 0, 0, 8.3],
+  ["historia", "his", "Estado Novo e Populismo", /estado novo|populismo|era vargas|vargas/, 10.3, 0, 0],
+  ["historia", "his", "República Velha", /republica velha|primeira republica/, 7.4, 0, 0],
+  ["historia", "his", "Século XX", /seculo (xx|20)|guerra mundial|guerra fria/, 0, 10.1, 7.9],
+  ["geografia", "geo", "Geopolítica", /geopolit|primavera arabe|oriente medio/, 11.2, 0, 11.7],
+  ["geografia", "geo", "Espaço urbano", /urban/, 11.8, 7.6, 9.2],
+  ["geografia", "geo", "Espaço agrário", /agrari|agricult|agropecu/, 12.4, 7.6, 0],
+  ["geografia", "geo", "Demografia", /demograf|populac|migrac/, 0, 8.4, 7.7],
+  ["geografia", "geo", "Cartografia", /cartograf|geoprocess|\bmapas?\b/, 0, 0, 7.1],
+  ["geografia", "geo", "Clima", /\bclima/, 4.7, 11.8, 0],
+  ["geografia", "geo", "Questões ambientais", /ambient/, 0, 8.4, 0],
+  ["geografia", "geo", "Geologia", /geolog|placas tectonicas|relevo/, 6.5, 0, 0],
+  ["filosofia", "fil", "Filosofia antiga", /filosofia antiga|socrates|platao|aristoteles/, 28.1, 14.3, 20.8],
+  ["filosofia", "fil", "Filosofia medieval", /filosofia medieval|escolastica|patristica/, 0, 28.6, 0],
+  ["filosofia", "fil", "Filosofia moderna", /filosofia moderna|descartes|\bkant\b|empirismo|racionalismo/, 18.8, 21.4, 20.8],
+  ["filosofia", "fil", "Filosofia política", /filosofia polit|contratualis|maquiavel|hobbes/, 6.3, 0, 10],
+  ["sociologia", "soc", "Movimentos sociais", /movimentos? socia/, 18.1, 17.6, 24.1],
+  ["sociologia", "soc", "Cultura e sociedade", /cultura/, 19, 20.6, 18.5],
+  ["sociologia", "soc", "Estado e cidadania", /cidadania/, 15.2, 5.9, 11.1],
+  ["portugues", "lit", "Modernismo", /modernis/, 19.9, 34.2, 23.3],
+  ["portugues", "lit", "Escolas literárias", /escolas? liter|parnasian|simbolis|romantismo|realismo|barroco|arcadismo|naturalismo/, 0, 23.7, 41.7],
+  ["portugues", "lit", "Literatura contemporânea", /literatura contemp/, 30.8, 19.3, 4.9],
+  ["portugues", "por", "Gêneros textuais", /generos? text/, 44.1, 25.3, 11.3],
+  ["portugues", "por", "Figuras de linguagem", /figuras? de ling|metafora|metonimia/, 0, 0, 12.5],
+  ["portugues", "por", "Conjunções", /conjunc|conectiv/, 0, 0, 10.9],
+  ["portugues", "por", "Análise sintática", /sintatic|sintaxe|transitividade/, 0, 6, 0],
+  ["portugues", "por", "Funções da linguagem", /func\w+ da linguagem/, 5.9, 0, 0],
+  ["ingles", "ing", "Leitura e interpretação de textos", /interpretac|leitura|compreensao/, 93.6, 81.1, 73.1],
+  ["ingles", "ing", "Vocabulário", /vocabular/, 6.4, 16.2, 12.2]
+];
+const TOPIC_COL = { enem: 4, fuvest: 5, unesp: 6 };
+function canonSubj(name) {
+  const n = hnorm(name); if (!n || /educacao fisica/.test(n)) return "";
+  const hit = [[/linguagens/, "linguagens"], [/portugu|literat|gramatica/, "portugues"], [/natureza/, "natureza"], [/humanas/, "humanas"], [/matemat/, "matematica"], [/biolog/, "biologia"], [/quimic/, "quimica"], [/fisic/, "fisica"], [/histor/, "historia"], [/geograf/, "geografia"], [/ingles/, "ingles"], [/espanhol/, "espanhol"], [/filosof/, "filosofia"], [/sociolog/, "sociologia"]].find(([re]) => re.test(n));
+  return hit ? hit[1] : "";
+}
+/* acha o assunto do levantamento; numa área (Ciências da Natureza), o assunto também revela a matéria */
+function matchTopic(key, text) {
+  const t = hnorm(text); if (!t) return null; const inn = SUBJ_AREA[key] || (key ? [key] : null);
+  return TOPICS.find(x => (!inn || inn.includes(x[0])) && x[3].test(t)) || null;
+}
+function aimWeight(aim, key) {
+  const one = a => { const w = AIMS[a].w; if (SUBJ_AREA[key]) { const v = SUBJ_AREA[key].map(k => w[k]).filter(x => x); return v.length ? v.reduce((p, c) => p + c, 0) / v.length : 0; } return w[key] || 0; };
+  return aim === "media" ? Object.keys(AIMS).reduce((p, a) => p + one(a), 0) / Object.keys(AIMS).length : one(aim);
+}
+/* de 1 (fora dos mais cobrados: peso neutro) a 2 (o mais cobrado da matéria) */
+function topicFactor(aim, row) {
+  if (!row) return 1;
+  const one = a => { const c = TOPIC_COL[AIMS[a].topics]; return 1 + row[c] / Math.max(...TOPICS.filter(x => x[1] === row[1]).map(x => x[c]), 1); };
+  return aim === "media" ? Object.keys(AIMS).reduce((p, a) => p + one(a), 0) / Object.keys(AIMS).length : one(aim);
+}
+function autoAim() {
+  const up = S.exams.filter(e => e.date && daysUntil(e.date) >= 0).sort((a, b) => a.date.localeCompare(b.date));
+  for (const e of up) { const k = Object.keys(AIMS).find(a => AIMS[a].re.test(hnorm(e.name))); if (k) return k; }
+  return "media";
+}
+const curAim = () => { const a = S.settings.plAim; return a === "media" || AIMS[a] ? a : autoAim(); };
+function studyPriorities(aim) {
+  const by = {};
+  const add = (key, subj, text, ev, n, src) => {
+    const row = matchTopic(key, text); if (row && (!key || SUBJ_AREA[key])) key = row[0];
+    const raw = String(subj || "").trim(); const id = key || "x:" + hnorm(raw);
+    const G = by[id] || (by[id] = { key, raw, evQ: 0, nQ: 0, evC: 0, nC: 0, errQ: 0, errC: 0, topics: {} });
+    if (src === "card") { G.evC += ev; G.nC += n; if (ev) G.errC++; } else { G.evQ += ev; G.nQ += n; if (ev) G.errQ++; }
+    if (!ev) return;
+    const label = row ? row[2] : String(text || "").replace(/\s+/g, " ").trim().slice(0, 90); if (!label) return;
+    const T = G.topics[hnorm(label)] || (G.topics[hnorm(label)] = { name: label, ev: 0, f: topicFactor(aim, row), sim: 0, err: 0, card: 0 });
+    T.ev += ev; T[src]++;
+  };
+  // a mesma questão no simulado e no caderno conta uma vez só; o que foi ajustado no caderno vale mais
+  const note = new Map(); S.errors.forEach(e => { if (e.source === "sim") note.set(e.sim + ":" + e.q, e); });
+  const seen = new Set(); const rev = e => e && e.reviewed ? 0.25 : 1;
+  liveSims().forEach(s => (s.q || []).forEach((x, i) => {
+    if (!x) return; const id = s.id + ":" + i; if (x.an) { seen.add(id); return; } if (!x.r) return;
+    const e = note.get(id); seen.add(id); const subj = (e && e.subject) || x.s;
+    add(canonSubj(subj), subj, (e && e.topic) || x.c, (x.r === "e" || x.r === "b" ? 1 : x.g ? 0.5 : 0) * rev(e), 1, "sim");
+  }));
+  S.errors.forEach(e => { if (e.source === "sim" && seen.has(e.sim + ":" + e.q)) return; add(canonSubj(e.subject), e.subject, e.topic, (e.kind === "chute" ? 0.5 : 1) * rev(e), 1, "err"); });
+  const decks = new Map(S.decks.map(d => [d.id, d]));
+  liveCards().forEach(c => {
+    if (!(c.ok + c.bad)) return;
+    const d = decks.get(c.deck), par = d && decks.get(d.parent), tags = (c.tags || []).map(String);
+    const names = [d && d.subject, par && par.subject, d && d.name, par && par.name].filter(Boolean);
+    const key = names.map(canonSubj).find(Boolean) || tags.map(canonSubj).find(Boolean) || "";
+    const cand = [...tags, par ? d.name : ""].filter(t => t && !canonSubj(t));
+    const text = cand.find(t => matchTopic(key, t)) || (par ? d.name : cand[0]) || "";
+    add(key, names[0], text, c.bad ? Math.min(1, weakness(c)) : 0, 1, "card");
+  });
+  const mean = Object.keys(SUBJ_LABEL).filter(k => !SUBJ_AREA[k]).map(k => aimWeight(aim, k)).filter(x => x); const neutral = mean.reduce((a, b) => a + b, 0) / mean.length;
+  const out = Object.values(by).filter(G => G.evQ + G.evC > 0).map(G => {
+    const w = G.key ? aimWeight(aim, G.key) : neutral, m = Math.min(G.nC, 10);   // muitos cartões certos não escondem erros de prova
+    const rate = (G.evQ + (G.nC ? G.evC / G.nC * m : 0)) / (G.nQ + m + 2);         // + 2: um erro isolado não vira 100%
+    const own = subjects().filter(s => G.key && canonSubj(s.name) === G.key).map(s => s.name);
+    const name = own.find(n => n === SUBJ_LABEL[G.key]) || own.find(n => hnorm(n).includes(G.key)) || own[0] || SUBJ_LABEL[G.key] || G.raw || "Sem matéria";
+    const topics = Object.values(G.topics).sort((a, b) => b.ev * b.f - a.ev * a.f || b.f - a.f || a.name.localeCompare(b.name));
+    return { name, key: G.key, w, rate, score: rate * Math.max(w, 1), errQ: G.errQ, nQ: G.nQ, errC: G.errC, topics };
+  }).sort((a, b) => b.score - a.score || b.w - a.w);
+  const tot = out.reduce((a, x) => a + x.score, 0) || 1; out.forEach(x => x.share = Math.round(x.score / tot * 100));
+  return out;
+}
+const srcLink = s => `<a href="${s[1]}" target="_blank" rel="noopener" style="color:var(--accent)">${esc(s[0])}</a>`;
+function prioWhy(p) {
+  const a = [];
+  if (p.errQ) a.push(`${p.errQ} erro${p.errQ > 1 ? "s" : ""} em ${p.nQ} quest${p.nQ > 1 ? "ões" : "ão"}`);
+  if (p.errC) a.push(`${p.errC} cart${p.errC > 1 ? "ões" : "ão"} com erro`);
+  a.push(!p.key ? "peso neutro" : p.w ? `vale ${String(Math.round(p.w * 100) / 100).replace(".", ",")}% da nota` : "não cai nesta prova");
+  return a.join(" · ");
+}
+function prioHTML(aim, list) {
+  const L = aim === "media" ? Object.values(AIMS) : [AIMS[aim]];
+  if (!list.length) return `<div class="note">Ainda não há erros registrados. Corrija um simulado, anote no caderno de erros ou revise cartões, e a rotina passa a priorizar esses assuntos.</div>`;
+  return `<h3 style="margin:4px 0 0">O que priorizar</h3><div class="list">${list.slice(0, 8).map((p, i) => `<div class="item" style="align-items:flex-start"><span class="pill">${i + 1}</span><div class="grow"><div class="t"><b>${esc(p.name)}</b></div><div class="sub">${prioWhy(p)}</div>${p.topics.length ? `<div class="t" style="margin-top:2px;overflow-wrap:anywhere">${p.topics.slice(0, 4).map(t => esc(t.name)).join(" · ")}</div>` : ""}</div></div>`).join("")}</div>
+  <details><summary class="sub" style="cursor:pointer">De onde vêm os pesos</summary>${L.map(A => `<p class="sub" style="margin:6px 0 0"><b>${A.label}:</b> matérias, ${srcLink(A.src)}${A.src2 ? " e " + srcLink(A.src2) : ""}; assuntos, ${srcLink(AIM_TOPIC_SRC[A.topics])}. ${esc(A.est)}</p>`).join("")}<p class="sub" style="margin:6px 0 0">Assunto fora dos levantamentos continua na lista, com peso neutro.</p></details>`;
+}
 async function aiPlanner() {
   const ai = await getAI(); if (!ai) return toast("Abra o Memora no Claude para usar a IA");
-  modal(`<h2>Montar rotina com IA</h2><p class="sub">A IA considera suas provas, matérias, pendências e pontos fracos para sugerir blocos semanais. Você aprova antes de adicionar.</p>
+  modal(`<h2>Montar rotina com IA</h2><p class="sub">A IA considera suas provas, matérias, pendências e os seus erros nos simulados, no caderno e nos cartões. Você aprova antes de adicionar.</p>
+  <label class="field"><span>Mirar em</span><select id="plAim"></select></label>
+  <div id="plPrio"></div>
   <label class="field"><span>Disponibilidade e preferências</span><textarea id="plPref" placeholder="Ex.: Aula de manhã até 12h30. Posso estudar das 14h às 18h e das 19h às 22h. Sábado só de manhã. Domingo livre."></textarea></label>
   <div id="plOut"></div><div class="row end"><button class="btn ghost" data-x>Fechar</button><button class="btn pri" data-ok>Sugerir rotina</button></div>`, (m, close) => {
     m.querySelector("[data-x]").onclick = close;
     let plan = null;
+    const sel = m.querySelector("#plAim"), aimName = a => a === "media" ? "média das quatro provas" : AIMS[a].label;
+    sel.innerHTML = `<option value="">Automático (${aimName(autoAim())})</option>${Object.keys(AIMS).map(a => `<option value="${a}">${AIMS[a].label}</option>`).join("")}<option value="media">Média das quatro provas</option>`;
+    sel.value = S.settings.plAim || ""; if (sel.selectedIndex < 0) sel.value = "";
+    let prio = [];
+    const showPrio = () => { const aim = curAim(); prio = studyPriorities(aim); m.querySelector("#plPrio").innerHTML = prioHTML(aim, prio); };
+    sel.onchange = () => { S.settings.plAim = sel.value; commit("settings"); showPrio(); if (plan) { plan = null; m.querySelector("#plOut").innerHTML = ""; const b = m.querySelector("[data-ok]"); b.textContent = "Sugerir rotina"; b.disabled = false; } };
+    showPrio();
     m.querySelector("[data-ok]").onclick = async () => {
       const ok = m.querySelector("[data-ok]");
       if (plan) { if (m.querySelector("#plRep").checked) S.agenda = []; plan.forEach(b => { ensureSubject(b.subject); S.agenda.push({ id: uid(), ...b }); }); commit("agenda"); close(); render(); return toast(`${plan.length} blocos adicionados`); }
-      ok.disabled = true; m.querySelector("#plOut").innerHTML = `<div class="row"><span class="spin"></span><span class="sub">Planejando…</span></div>`;
-      const ctx = { provas: S.exams.filter(e => daysUntil(e.date) >= 0).map(e => `${e.name} em ${daysUntil(e.date)} dias`), materias: subjects().map(s => s.name), pendencias: S.tasks.filter(t => !t.done).slice(0, 30).map(t => `${t.text} (${t.subject || "geral"})`), horasPorMateriaUltimos30d: Object.fromEntries(subjects().map(s => [s.name, Math.round(S.sessions.filter(x => x.subject === s.name && daysUntil(x.date) > -30).reduce((a, x) => a + x.dur, 0) / 360) / 10])), pontosFracos: [...new Set(liveCards().filter(c => c.bad > 1).map(c => S.decks.find(d => d.id === c.deck)?.subject).filter(Boolean))], agendaAtual: S.agenda.map(b => `${WD[b.day]} ${b.start}-${b.end} ${b.title || b.subject}`) };
+      ok.disabled = sel.disabled = true; m.querySelector("#plOut").innerHTML = `<div class="row"><span class="spin"></span><span class="sub">Planejando…</span></div>`;
+      const ctx = { provas: S.exams.filter(e => daysUntil(e.date) >= 0).map(e => `${e.name} em ${daysUntil(e.date)} dias`), materias: subjects().map(s => s.name), pendencias: S.tasks.filter(t => !t.done).slice(0, 30).map(t => `${t.text} (${t.subject || "geral"})`), horasPorMateriaUltimos30d: Object.fromEntries(subjects().map(s => [s.name, Math.round(S.sessions.filter(x => x.subject === s.name && daysUntil(x.date) > -30).reduce((a, x) => a + x.dur, 0) / 360) / 10])), provaAlvo: aimName(curAim()), prioridades: prio.slice(0, 8).map((p, i) => ({ ordem: i + 1, materia: p.name, parteDoTempo: p.share + "%", motivo: prioWhy(p), assuntos: p.topics.slice(0, 5).map(t => t.name) })), agendaAtual: S.agenda.map(b => `${WD[b.day]} ${b.start}-${b.end} ${b.title || b.subject}`) };
       try {
-        const out = await ai.json(`Você é um planejador de estudos para vestibular. Monte uma rotina semanal realista em português do Brasil, com blocos de 50 a 120 minutos, pausas, revisão espaçada de flashcards diária curta e mais tempo para matérias fracas ou com prova próxima.\nPreferências do estudante: """${m.querySelector("#plPref").value}"""\nContexto: ${JSON.stringify(ctx)}\nResponda SOMENTE JSON: {"resumo":"2 frases explicando a lógica","blocos":[{"day":0-6 (0=segunda),"start":"HH:MM","end":"HH:MM","subject":"matéria","title":"atividade"}]}`, { modelTier: "default" });
+        const out = await ai.json(`Você é um planejador de estudos para vestibular. Monte uma rotina semanal realista em português do Brasil, com blocos de 50 a 120 minutos, pausas, revisão espaçada de flashcards diária curta e mais tempo para matérias fracas ou com prova próxima.\n"prioridades" traz as matérias e os assuntos que o estudante mais erra (simulados, caderno de erros e flashcards), já ordenados pelo peso na prova alvo. Se não estiver vazia, distribua o tempo de estudo seguindo essa ordem e a parteDoTempo aproximada, use o nome exato da matéria em "subject" e escreva em "title" a matéria e o assunto (ex.: "Física: cinemática").\nPreferências do estudante: """${m.querySelector("#plPref").value}"""\nContexto: ${JSON.stringify(ctx)}\nResponda SOMENTE JSON: {"resumo":"2 frases explicando a lógica","blocos":[{"day":0-6 (0=segunda),"start":"HH:MM","end":"HH:MM","subject":"matéria","title":"atividade"}]}`, { modelTier: "default" });
         plan = (out.blocos || []).filter(b => b.day >= 0 && b.day <= 6 && /^\d\d:\d\d$/.test(b.start) && /^\d\d:\d\d$/.test(b.end) && b.end > b.start).map(b => ({ day: +b.day, start: b.start, end: b.end, subject: String(b.subject || ""), title: String(b.title || "") }));
         m.querySelector("#plOut").innerHTML = `<div class="note">${esc(out.resumo || "")}</div><div class="list scroll-x">${plan.map(b => `<div class="item"><span class="mono" style="min-width:110px">${WD[b.day]} ${b.start}–${b.end}</span><div class="grow t">${esc(b.title)}</div>${subjPill(b.subject)}</div>`).join("")}</div><label class="row" style="gap:6px"><input type="checkbox" id="plRep"> Substituir minha agenda atual (senão, adiciona aos blocos existentes)</label>`;
         ok.textContent = `Adicionar ${plan.length} blocos`; ok.disabled = !plan.length;
       } catch (e) { m.querySelector("#plOut").innerHTML = `<div class="note bad">${esc(aiErr(e))}</div>`; ok.disabled = false; }
+      sel.disabled = false;
     };
   });
 }
