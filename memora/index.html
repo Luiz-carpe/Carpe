@@ -1,4 +1,24 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}/* evolução: indicadores, tendência, calendário, ano */
+.toast{pointer-events:none}.toast button{pointer-events:auto}
+.kpi{position:relative}.kpi .kic{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;margin-bottom:12px;color:var(--k,var(--accent));background:color-mix(in srgb,var(--k,var(--accent)) 18%,transparent)}.kpi .kic svg{width:20px;height:20px}
+.kpi.k2{--k:var(--orange)}.kpi.k3{--k:var(--ok)}.kpi.k4{--k:var(--info)}
+.kpi.up{background:#1f8a5b;color:#fff;border-color:transparent}.kpi.up .lbl,.kpi.up .sub{color:#fff}.kpi.up .kic{background:rgba(255,255,255,.2);color:#fff}
+.evotwo{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px}@media (max-width:760px){.evotwo{grid-template-columns:minmax(0,1fr)}}
+.tchart{display:flex;gap:6px;height:220px;margin-top:8px}.tc{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px}.tc small{font-size:.68rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;min-height:1em}.tb{flex:1;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--line)}
+.tcol{width:100%;max-width:40px;display:flex;flex-direction:column-reverse;gap:2px;border-radius:7px 7px 0 0;overflow:hidden;transform-origin:bottom}.tcol i{min-height:1px}.tc .tv{visibility:hidden}.tc.top .tv,.tc:hover .tv{visibility:visible;color:var(--fg);font-weight:700}
+.evosub{display:flex;flex-direction:column;gap:2px;margin:0 -8px}.evosub button{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding:9px 8px;border:0;border-radius:12px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background-color .2s,transform .4s var(--spring)}.evosub button:active{transform:scale(.97)}.evosub button.on{background:var(--panel2)}.evosub .bar{grid-column:1/-1}.evosub .n{display:flex;align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere}.evosub .n i,.dl>i{width:9px;height:9px;border-radius:3px;flex:none}.evosub .v{color:var(--muted);font-variant-numeric:tabular-nums}
+.l0{background:var(--panel2)}.l1{background:color-mix(in srgb,var(--accent) 24%,var(--panel2))}.l2{background:color-mix(in srgb,var(--accent) 46%,var(--panel2))}.l3{background:color-mix(in srgb,var(--accent) 70%,var(--panel2))}.l4{background:var(--accent)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.cal>small{text-align:center;color:var(--muted);font-size:.7rem}
+.cd{border:2px solid transparent;border-radius:12px;height:48px;padding:0;color:var(--fg);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .4s var(--spring),border-color .2s}.cd:active{transform:scale(.88)}.cd small{font-size:.62rem;line-height:1.1;font-variant-numeric:tabular-nums}.cd:disabled{opacity:.35;cursor:default}.cd.l3,.cd.l4{color:var(--accent-ink)}.cd.now{border-color:var(--muted)}.cd.on{border-color:var(--fg)}
+.hleg{display:flex;align-items:center;gap:5px;margin-top:12px;justify-content:flex-end}.hleg i{width:13px;height:13px;border-radius:4px}
+.dayline{position:relative;height:42px;border-radius:12px;background:repeating-linear-gradient(90deg,var(--panel2) 0 calc(25% - 1px),var(--line) calc(25% - 1px) 25%);overflow:hidden}.dayline i{position:absolute;top:0;bottom:0;border-radius:4px}.dayline.sm{height:16px;border-radius:6px}
+.dl .grow{flex:1;min-width:0}
+.hours{display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted);margin-top:5px}.dl{display:flex;align-items:center;gap:10px;padding:5px 0}.split{display:flex;gap:2px;height:8px;border-radius:8px;overflow:hidden;margin-top:12px}
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:minmax(12px,1fr);gap:3px;min-width:790px;position:relative}.heat i{aspect-ratio:1;border-radius:3px;cursor:pointer}.heat i.fut{opacity:.35;cursor:default}.heat i.now{outline:2px solid var(--fg);outline-offset:-1px}
+.hstats{display:flex;flex-wrap:wrap;gap:10px 30px;margin-top:16px}.hstats div{display:flex;flex-direction:column}.hstats b{font-size:1.2rem;font-variant-numeric:tabular-nums}
+.rhy{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;align-items:center}.rhy .sub{font-size:.76rem;white-space:nowrap}
+#fcFilter{max-width:100%;overflow-x:auto;flex-wrap:nowrap;align-self:flex-start;margin-bottom:12px;scrollbar-width:none}#fcFilter button{white-space:nowrap}
+</style></head><body>
 <title>Memora</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1253,7 +1273,7 @@ document.addEventListener("click", e => {
   if (!ROUTES.some(x => x[0] === r)) return;
   e.preventDefault(); if (r !== route) studyState = null; go(r);
 });
-document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href="#flashcards"]'); if (a && route === "flashcards" && !studyState && fcDeck) { fcDeck = null; fcSearch = ""; fcSel = null; render(); window.scrollTo(0, 0); } });
+document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href="#flashcards"]'); if (a && route === "flashcards" && !studyState && fcDeck) { fcDeck = null; fcSearch = ""; fcState = ""; fcSel = null; render(); window.scrollTo(0, 0); } });
 window.addEventListener("hashchange", () => { let r = (location.hash.slice(1) || "painel"); if (!ROUTES.some(x => x[0] === r)) r = "painel"; if (r === route) return; route = r; studyState = null; render(); window.scrollTo(0, 0); });
 function navCounts() {
   const pend = S.tasks.filter(t => t.status !== "done").length, due = dueCards().length, errPend = S.errors.filter(e => !e.reviewed).length;
@@ -1610,7 +1630,7 @@ function bindMission(v) {
     const d = row.querySelector("[data-mdone]"); if (d) d.onclick = () => { const x = m(), t = x && S.tasks.find(t => t.id === x.ref); if (!t) return; setTaskStatus(t, t.status === "done" ? "todo" : "done"); render(); };
     const g = row.querySelector("[data-mgo]"); if (g) g.onclick = () => {
       const x = m(); if (!x) return render();
-      if (x.type === "cards") { fcDeck = null; return startStudy(null); }
+      if (x.type === "cards") { fcDeck = null; fcState = ""; return startStudy(null); }
       if (x.type === "why") return go("erros");
       if (x.type === "task") { const t = S.tasks.find(t => t.id === x.ref); if (t && t.status !== "doing") setTaskStatus(t, "doing"); }
       openFocus({ subject: x.subject || "", min: x.type === "prio" ? 50 : x.type === "block" && x.min >= 5 && x.min <= 180 ? x.min : undefined, start: true, from: g });
@@ -1948,7 +1968,8 @@ function editBlock(b) {
 }
 
 /* ---- Flashcards ---- */
-let studyState = null, fcDeck = null, fcSearch = "", fcSel = null, orgState = null;
+let studyState = null, fcDeck = null, fcSearch = "", fcSel = null, orgState = null, fcState = "";
+const FC_STATES = [["", "Todos", () => true], ["hoje", "Para revisar", c => !(c.reps === 0 && !c.lapses) && c.due <= Date.now()], ["novo", "Novos", c => c.reps === 0 && !c.lapses], ["erro", "Mais errados", c => c.bad >= 2], ["dom", "Dominados", c => c.ivl >= 21]];
 VIEWS.flashcards = () => {
   if (studyState) return studyView();
   if (orgState) return orgView();
@@ -1975,10 +1996,10 @@ BIND.flashcards = v => {
   const ofc = $("#orgFc"); if (ofc) ofc.onclick = () => openOrganizer("");
   const sa = $("#studyAll"); if (sa) sa.onclick = () => startStudy(null);
   v.querySelectorAll("[data-deck]").forEach(c => c.querySelectorAll("[data-act]").forEach(b => b.onclick = () => {
-    const id = c.dataset.deck; if (b.dataset.act === "study") startStudy(id); else if (b.dataset.act === "open") { fcDeck = id; fcSel = null; render(); window.scrollTo(0, 0); }
-    else if (b.dataset.act === "sub") editDeck(null, () => { fcDeck = id; fcSel = null; render(); window.scrollTo(0, 0); }, { parent: id }); else editCard({ deck: id });
+    const id = c.dataset.deck; if (b.dataset.act === "study") startStudy(id); else if (b.dataset.act === "open") { fcDeck = id; fcSel = null; fcState = ""; render(); window.scrollTo(0, 0); }
+    else if (b.dataset.act === "sub") editDeck(null, () => { fcDeck = id; fcSel = null; fcState = ""; render(); window.scrollTo(0, 0); }, { parent: id }); else editCard({ deck: id });
   }));
-  v.querySelectorAll("[data-sub]").forEach(b => b.onclick = () => { fcDeck = b.dataset.sub; fcSearch = ""; fcSel = null; render(); window.scrollTo(0, 0); });
+  v.querySelectorAll("[data-sub]").forEach(b => b.onclick = () => { fcDeck = b.dataset.sub; fcSearch = ""; fcState = ""; fcSel = null; render(); window.scrollTo(0, 0); });
 };
 function editDeck(d, after, o = {}) {
   const isNew = !d; d = d || {};
@@ -2004,9 +2025,9 @@ function editDeck(d, after, o = {}) {
 function deckView() {
   const d = deckById(fcDeck); if (!d) { fcDeck = null; fcSel = null; return VIEWS.flashcards(); }
   const par = deckParentOf(d); const subs = par ? [] : subDecks(d.id);
-  const q = fcSearch.toLowerCase(); const wide = !!q && subs.length > 0;
+  const q = fcSearch.toLowerCase(); const wide = (!!q || !!fcState) && subs.length > 0; const stf = (FC_STATES.find(x => x[0] === fcState) || FC_STATES[0])[2];
   const own = deckCards(d.id), all = subs.length ? treeCards(d.id) : own;
-  const cs = (wide ? all : own).filter(c => !q || (c.front + " " + c.back + " " + (c.tags || []).join(" ")).toLowerCase().includes(q)).sort((a, b) => b.createdAt - a.createdAt);
+  const cs = (wide ? all : own).filter(stf).filter(c => !q || (c.front + " " + c.back + " " + (c.tags || []).join(" ")).toLowerCase().includes(q)).sort((a, b) => (fcState === "erro" ? b.bad - a.bad : 0) || b.createdAt - a.createdAt);
   if (fcSel) for (const id of [...fcSel]) if (!CARDS[id] || CARDS[id].deleted) fcSel.delete(id);
   const due = dueCards(d.id).length, nw = newCards(d.id).length;
   const moveTo = par ? par.id : (subs[0] ? subs[0].id : "");
@@ -2016,16 +2037,17 @@ function deckView() {
     ${subs.length ? `<div class="list">${subs.map(s => { const n = deckCards(s.id).length, sd = dueCards(s.id).length, sn = newCards(s.id).length;
       return `<div class="item click" data-subrow="${s.id}" tabindex="0" role="button"><span class="dico">${ico("folder")}</span><div class="grow"><div class="t"><b>${esc(s.name)}</b></div><div class="sub">${nCards(n)} · <span class="n-due">${sd} revisar</span> · <span class="n-new">${nNew(sn)}</span></div></div><button class="btn sm pri" data-sstudy="${s.id}" ${sd + sn ? "" : "disabled"}>Estudar</button></div>`; }).join("")}</div>`
     : `<p class="sub" style="margin:0">Separe os cartões desta pasta por conteúdo. Ex.: em Biologia, crie Citologia, Genética e Ecologia; em Física, Cinemática e Dinâmica.</p>`}</div>`}
-  <div class="card"><div class="ttl"><h2>${q ? (wide ? "Busca na pasta e nas subpastas" : "Busca") : subs.length ? "Cartões soltos nesta pasta" : "Cartões"}</h2><div class="row"><input type="search" id="fcSearch" placeholder="Buscar nos cartões" value="${esc(fcSearch)}" style="max-width:240px">${cs.length && !fcSel ? `<button class="btn sm" id="selOn">Selecionar</button>` : ""}<button class="btn sm ghost danger" id="delD">${par ? "Excluir subpasta" : "Excluir pasta"}</button></div></div>
+  <div class="card"><div class="ttl"><h2>${q || fcState ? (wide ? q ? "Busca na pasta e nas subpastas" : "Cartões da pasta e das subpastas" : q ? "Busca" : "Cartões") : subs.length ? "Cartões soltos nesta pasta" : "Cartões"}</h2><div class="row"><input type="search" id="fcSearch" placeholder="Buscar nos cartões" value="${esc(fcSearch)}" style="max-width:240px">${cs.length && !fcSel ? `<button class="btn sm" id="selOn">Selecionar</button>` : ""}<button class="btn sm ghost danger" id="delD">${par ? "Excluir subpasta" : "Excluir pasta"}</button></div></div>
+  ${all.length ? `<div class="tabs" id="fcFilter" aria-label="Filtrar cartões">${FC_STATES.map(f => `<button data-fst="${f[0]}" class="${fcState === f[0] ? "on" : ""}">${f[1]} ${f[0] ? all.filter(f[2]).length : ""}</button>`).join("")}</div>` : ""}
   ${fcSel ? `<div class="selbar"><b id="selN">${fcSel.size} selecionado${fcSel.size === 1 ? "" : "s"}</b><button class="btn sm ghost" id="selAll">Marcar todos</button><span class="sub">Mover para</span><select id="selTo" aria-label="Mover para">${deckOptions(moveTo)}<option value="__new">+ Nova subpasta…</option></select><button class="btn sm pri" id="selMove" ${fcSel.size ? "" : "disabled"}>Mover</button><button class="btn sm ghost danger" id="selDel" ${fcSel.size ? "" : "disabled"}>Excluir</button><button class="btn sm ghost" id="selEnd">Concluir</button></div>` : ""}
   ${cs.length ? `<div class="list">${cs.map(c => { const on = !!(fcSel && fcSel.has(c.id)); return `<div class="item ${fcSel ? "click" : ""} ${on ? "sel" : ""}" data-card="${c.id}">${fcSel ? `<button class="chk ${on ? "on" : ""}" data-csel aria-label="Selecionar cartão" aria-pressed="${on}"></button>` : ""}<div class="grow"><div class="t" style="font-weight:600">${esc(c.front)}</div><div class="sub t">${esc(c.back.slice(0, 220))}</div></div>
     <div class="row" style="gap:5px;flex:none">${c.deck !== d.id ? `<span class="pill">${esc(deckById(c.deck)?.name || "")}</span>` : ""}${c.reps === 0 && !c.lapses ? `<span class="pill n-new">novo</span>` : c.due <= Date.now() ? `<span class="pill n-due">hoje</span>` : `<span class="pill">${fmtDate(dkey(new Date(c.due)))}</span>`}${c.bad ? `<span class="pill" style="color:var(--bad)">${c.bad}✕</span>` : ""}
     ${fcSel ? "" : `<button class="icon-btn" data-act="edit" aria-label="Editar">${ico("edit")}</button><button class="icon-btn" data-act="del" aria-label="Excluir">${ico("trash")}</button>`}</div></div>`; }).join("")}</div>`
-  : `<div class="empty">${q ? "Nenhum cartão encontrado." : subs.length ? "Nenhum cartão solto: todos estão nas subpastas." : "Nada aqui ainda. Adicione cartões, gere com a IA ou mova cartões de outra pasta."}</div>`}</div>`;
+  : `<div class="empty">${q || fcState ? "Nenhum cartão encontrado." : subs.length ? "Nenhum cartão solto: todos estão nas subpastas." : "Nada aqui ainda. Adicione cartões, gere com a IA ou mova cartões de outra pasta."}</div>`}</div>`;
 }
 function bindDeck(v) {
   const d = deckById(fcDeck); const par = deckParentOf(d);
-  const open = id => { fcDeck = id; fcSearch = ""; fcSel = null; render(); window.scrollTo(0, 0); };
+  const open = id => { fcDeck = id; fcSearch = ""; fcState = ""; fcSel = null; render(); window.scrollTo(0, 0); };
   $("#back").onclick = () => open(par ? par.id : null);
   $("#studyD").onclick = () => startStudy(d.id);
   $("#editD").onclick = () => editDeck(d);
@@ -2037,6 +2059,7 @@ function bindDeck(v) {
   v.querySelectorAll("[data-subrow]").forEach(r => { r.onclick = e => { if (!e.target.closest("[data-sstudy]")) open(r.dataset.subrow); }; r.onkeydown = e => { if (e.key === "Enter") open(r.dataset.subrow); }; });
   v.querySelectorAll("[data-sstudy]").forEach(b => b.onclick = () => startStudy(b.dataset.sstudy));
   const s = $("#fcSearch"); s.oninput = () => { fcSearch = s.value; const pos = s.selectionStart; render(); const n = $("#fcSearch"); n.focus(); n.setSelectionRange(pos, pos); };
+  v.querySelectorAll("[data-fst]").forEach(b => b.onclick = () => { fcState = b.dataset.fst; render(); });
   $("#delD").onclick = () => deleteDeck(d);
   const so = $("#selOn"); if (so) so.onclick = () => { fcSel = new Set(); render(); };
   if (fcSel) {
@@ -2245,7 +2268,7 @@ function removeDecks(d, subs, ids, note) {
   const e = trashAdd("deck", `${deckPath(d.id)}${subs.length ? ` + ${subs.length} subpasta${subs.length > 1 ? "s" : ""}` : ""} (${nCards(ids.length)})`, { deck: clone(d), subs: subs.map(clone), cards: ids });
   ids.forEach(id => { CARDS[id].deleted = true; CARDS[id].updatedAt = Date.now(); }); if (ids.length && diffKind("card", ids)) changedLocally();
   const gone = new Set([d.id, ...subs.map(s => s.id)]); S.decks = S.decks.filter(x => !gone.has(x.id));
-  fcDeck = back; fcSel = null; commit("decks"); render(); afterDelete(note ? `Subpasta excluída · ${note}` : back ? "Subpasta excluída" : "Pasta excluída", e);
+  fcDeck = back; fcSel = null; fcState = ""; commit("decks"); render(); afterDelete(note ? `Subpasta excluída · ${note}` : back ? "Subpasta excluída" : "Pasta excluída", e);
 }
 function editCard(c) {
   const isNew = !c.id;
@@ -3673,40 +3696,130 @@ BIND.mapa = v => {
 
 /* ---- Estatísticas ---- */
 let statTab = "estudo", statFolder = "";
-VIEWS.estatisticas = () => `<div class="head"><div><h1>Estatísticas</h1><p>${statTab === "estudo" ? "Seu estudo, flashcards e revisões nos últimos 30 dias" : "Análise dos seus simulados"}</p></div>
+VIEWS.estatisticas = () => `<div class="head"><div><h1>Estatísticas</h1><p>${statTab === "estudo" ? "Seu ritmo, comparado só com você" : "Análise dos seus simulados"}</p></div>
   <div class="tabs" id="stTabs"><button data-t="estudo" class="${statTab === "estudo" ? "on" : ""}">Estudo e flashcards</button><button data-t="simulados" class="${statTab === "simulados" ? "on" : ""}">Simulados</button></div></div>
   ${statTab === "estudo" ? statsEstudo() : statsSimulados()}`;
 BIND.estatisticas = v => {
   bindCommon(v);
   v.querySelectorAll("#stTabs button").forEach(b => b.onclick = () => { statTab = b.dataset.t; render(); });
+  bindEvo(v);
   const sf = $("#stFolder"); if (sf) sf.onchange = () => { statFolder = sf.value; render(); };
   v.querySelectorAll("[data-sim]").forEach(c => c.onclick = () => { const s = SIMS[c.dataset.sim]; if (!s) return; simFolder = s.folder; simOpen = s.id; go("simulados"); });
   const tc = $("#topCards"); if (tc) tc.onclick = () => cardsFromContents(topContents().slice(0, 10).map(c => ({ materia: c.s, conteudo: c.c })), "Revisão — conteúdos mais errados");
 };
+/* ---- Evolução do estudo: calendário, linha do tempo do dia, tendência, constância. Só os dados da própria pessoa ---- */
+const evo = { gran: "dia", subj: "", month: "", day: "", year: 0, heat: "estudo" };
+const evoKey = (d, n = 0) => dkey(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n));
+const weekKey = k => { const d = parseDay(k); return evoKey(d, -((d.getDay() + 6) % 7)); };
+function dayTotals() {                                    // { dia: { t, by: { matéria: s } } }, com o cronômetro que está rodando
+  const m = {}, add = (k, s, v) => { const o = m[k] || (m[k] = { t: 0, by: {} }); o.t += v; o.by[s] = (o.by[s] || 0) + v; };
+  S.sessions.forEach(s => add(s.date, s.subject || "Geral", s.dur));
+  if (S.timer.running) add(dkey(), S.timer.subject || "Geral", timerElapsed());
+  return m;
+}
+const timedSes = s => /^tm-/.test(s.id);                  // só o cronômetro sabe a hora real; as registradas à mão ficam "sem horário"
+function daySpans(k) {
+  const a = parseDay(k).getTime(), b = parseDay(evoKey(parseDay(k), 1)).getTime(), out = [];
+  const put = (x, y, s) => { x = Math.max(a, x); y = Math.min(b, y); if (y > x) out.push({ a: (x - a) / (b - a), b: (y - a) / (b - a), from: x, to: y, s }); };
+  S.sessions.forEach(s => { if (timedSes(s)) put(s.start, s.start + s.dur * 1000, s.subject || "Geral"); });
+  if (S.timer.running) put(Date.now() - timerElapsed() * 1000, Date.now(), S.timer.subject || "Geral");
+  return out.sort((x, y) => x.from - y.from);
+}
+function studyRuns(T) {                                   // dias seguidos com estudo ou revisão de cartões
+  const days = [...new Set([...Object.keys(T).filter(k => T[k].t > 0), ...Object.keys(S.revlog).filter(k => S.revlog[k].n)])].filter(k => k <= dkey()).sort();
+  let best = 0, run = 0, prev = ""; days.forEach(k => { run = prev && evoKey(parseDay(prev), 1) === k ? run + 1 : 1; prev = k; if (run > best) best = run; });
+  return { days, best };
+}
+const heatLvl = (v, max) => v <= 0 ? 0 : v < max * .25 ? 1 : v < max * .5 ? 2 : v < max ? 3 : 4;
+const hhmm = ms => { const d = new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+function evoBuckets() {
+  const now = new Date(), out = [];
+  if (evo.gran === "dia") for (let i = 13; i >= 0; i--) { const k = evoKey(now, -i); out.push({ id: k, lab: String(parseDay(k).getDate()), full: fmtDate(k), has: x => x === k }); }
+  else if (evo.gran === "semana") for (let i = 9; i >= 0; i--) { const k = weekKey(evoKey(now, -7 * i)); out.push({ id: k, lab: `${pad(parseDay(k).getDate())}/${pad(parseDay(k).getMonth() + 1)}`, full: `semana de ${fmtDate(k)}`, has: x => weekKey(x) === k }); }
+  else for (let i = 11; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1), k = dkey(d).slice(0, 7); out.push({ id: k, lab: d.toLocaleDateString("pt-BR", { month: "short" }).replace(".", ""), full: d.toLocaleDateString("pt-BR", { month: "long", year: "numeric" }), has: x => x.slice(0, 7) === k }); }
+  return out;
+}
+function evoKpis(T) {
+  const k = dkey(), w0 = weekKey(k), n = Math.round((parseDay(k) - parseDay(w0)) / DAY), sum = (from, days) => { let t = 0; for (let i = 0; i <= days; i++) t += T[evoKey(parseDay(from), i)]?.t || 0; return t; };
+  const cur = sum(w0, n), old = sum(evoKey(parseDay(w0), -7), n), run = streak(), best = Math.max(run, studyRuns(T).best);
+  let goal = 0, rn = 0, ro = 0; for (let i = 0; i < 30; i++) { const d = evoKey(new Date(), -i); if ((T[d]?.t || 0) >= S.settings.goalMin * 60) goal++; const r = S.revlog[d]; if (r) { rn += r.n; ro += r.ok; } }
+  const cmp = old ? `na passada, até este dia: ${fmtHM(old)}` : cur ? "na passada, nada até este dia" : "nada nesta semana ainda";
+  const tile = (cls, ic, l, v, s) => `<div class="card kpi ${cls}"><span class="kic">${ico(ic)}</span><div class="lbl">${l}</div><div class="big">${v}</div><div class="sub">${s}</div></div>`;
+  return `<div class="grid g4" id="evoKpis">${tile(cur > 0 && cur >= old ? "up" : "", "tempo", "Esta semana", fmtHM(cur), cmp)}
+    ${tile("k2", "estatisticas", "Sequência", `${run} ${run === 1 ? "dia" : "dias"}`, `recorde: ${best} ${best === 1 ? "dia" : "dias"}`)}
+    ${tile("k3", "painel", "Meta batida", `${goal} de 30`, `dias com ${fmtHM(S.settings.goalMin * 60)} ou mais`)}
+    ${tile("k4", "flashcards", "Acerto nos cartões", rn ? Math.round(ro / rn * 100) + "%" : "—", rn ? `${rn} revisões em 30 dias` : "sem revisões em 30 dias")}</div>`;
+}
+function evoTrend(T) {
+  const B = evoBuckets(), keys = Object.keys(T); B.forEach(b => { b.by = {}; b.t = 0; keys.forEach(k => { if (b.has(k)) for (const s in T[k].by) { b.by[s] = (b.by[s] || 0) + T[k].by[s]; b.t += T[k].by[s]; } }); });
+  const tot = {}; B.forEach(b => { for (const s in b.by) tot[s] = (tot[s] || 0) + b.by[s]; });
+  const subs = Object.entries(tot).sort((a, b) => b[1] - a[1]); if (evo.subj && !tot[evo.subj]) evo.subj = "";
+  const val = b => evo.subj ? b.by[evo.subj] || 0 : b.t, mx = Math.max(1, ...B.map(val)), top = B.reduce((a, b) => val(b) > val(a) ? b : a, B[0]), all = B.reduce((a, b) => a + val(b), 0);
+  const per = { dia: "14 dias", semana: "10 semanas", mes: "12 meses" }[evo.gran], mxs = Math.max(1, ...subs.map(s => s[1]));
+  return `<div class="evotwo"><div class="card" id="evoTrend"><div class="ttl"><div><h2>Tempo de estudo${evo.subj ? ": " + esc(evo.subj) : ""}</h2><span class="sub">${fmtHM(all)} em ${per}${all ? ` · melhor: ${fmtHM(val(top))}, ${top.full}` : ""}</span></div>
+    <div class="tabs" id="evoGran">${[["dia", "Dia"], ["semana", "Semana"], ["mes", "Mês"]].map(g => `<button data-g2="${g[0]}" class="${evo.gran === g[0] ? "on" : ""}">${g[1]}</button>`).join("")}</div></div>
+    <div class="tchart" role="img" aria-label="Tempo de estudo em ${per}: ${fmtHM(all)}">${B.map(b => { const v = val(b), parts = evo.subj ? (v ? [[evo.subj, v]] : []) : subs.filter(s => b.by[s[0]]).map(s => [s[0], b.by[s[0]]]);
+      return `<div class="tc ${b === top && all ? "top" : ""}" title="${esc(b.full)}: ${fmtHM(v)}"><small class="tv">${v ? fmtHM(v) : ""}</small><div class="tb"><div class="tcol" style="height:${v / mx * 100}%">${parts.map(p => `<i style="flex:${p[1]} 0 0;background:${esc(subjColor(p[0]))}"></i>`).join("")}</div></div><small>${b.lab}</small></div>`; }).join("")}</div>
+    ${all ? "" : `<p class="empty">Nenhum estudo registrado neste período. Use o foco ou registre uma sessão.</p>`}</div>
+  <div class="card"><h2>Por matéria</h2><p class="sub" style="margin:0 0 8px">${subs.length ? "Toque em uma para ver só ela no gráfico." : `Sem registros em ${per}.`}</p>
+    <div class="evosub">${subs.map(([n, v]) => `<button data-esub="${esc(n)}" aria-pressed="${evo.subj === n}" class="${evo.subj === n ? "on" : ""}"><span class="n"><i style="background:${esc(subjColor(n))}"></i>${esc(n)}</span><span class="v">${fmtHM(v)}</span><div class="bar"><div style="width:${v / mxs * 100}%;background:${esc(subjColor(n))}"></div></div></button>`).join("")}</div></div></div>`;
+}
+function evoCalendar(T) {
+  const today = dkey(); if (!evo.month) evo.month = today.slice(0, 7); if (!evo.day) evo.day = today;
+  const f = parseDay(evo.month + "-01"), last = new Date(f.getFullYear(), f.getMonth() + 1, 0).getDate(), pad0 = (f.getDay() + 6) % 7, goal = S.settings.goalMin * 60;
+  let sum = 0, cells = "<span></span>".repeat(pad0);
+  for (let i = 1; i <= last; i++) { const k = `${evo.month}-${pad(i)}`, t = T[k]?.t || 0; sum += t; cells += `<button class="cd l${heatLvl(t, goal)} ${k === today ? "now" : ""} ${k === evo.day ? "on" : ""}" data-cday="${k}" ${k > today ? "disabled" : ""} aria-pressed="${k === evo.day}" aria-label="${fmtDate(k)}: ${t ? fmtHM(t) : "sem estudo"}"><b>${i}</b><small>${t ? fmtHM(t) : ""}</small></button>`; }
+  const k = evo.day, spans = daySpans(k), ses = S.sessions.filter(s => s.date === k).sort((a, b) => a.start - b.start), un = ses.filter(s => !timedSes(s)), rv = S.revlog[k], d = parseDay(k);
+  const by = Object.entries(T[k]?.by || {}).sort((a, b) => b[1] - a[1]);
+  return `<div class="grid g2" id="evoCal"><div class="card"><div class="ttl"><div><h2 style="text-transform:capitalize">${f.toLocaleDateString("pt-BR", { month: "long" })} <span class="sub">${f.getFullYear()}</span></h2><span class="sub">${fmtHM(sum)} no mês</span></div><div class="row" style="gap:6px"><button class="icon-btn" id="calPrev" aria-label="Mês anterior">‹</button><button class="icon-btn" id="calNext" aria-label="Próximo mês" ${evo.month >= today.slice(0, 7) ? "disabled" : ""}>›</button></div></div>
+    <div class="cal">${["seg", "ter", "qua", "qui", "sex", "sáb", "dom"].map(x => `<small>${x}</small>`).join("")}${cells}</div>
+    <div class="hleg"><span class="sub">menos</span>${[0, 1, 2, 3, 4].map(l => `<i class="l${l}"></i>`).join("")}<span class="sub">meta de ${fmtHM(goal)}</span></div></div>
+  <div class="card" id="evoDay"><h2 style="margin-bottom:2px">${d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</h2>
+    <div class="big">${fmtHM(T[k]?.t || 0)}</div><p class="sub" style="margin:2px 0 14px">${[ses.length ? `${ses.length} ${ses.length === 1 ? "sessão" : "sessões"}` : "", rv?.n ? `${rv.n} ${rv.n === 1 ? "cartão revisado" : "cartões revisados"}` : ""].filter(Boolean).join(" · ") || "Nada registrado neste dia."}</p>
+    <div class="dayline" role="img" aria-label="${spans.length ? spans.map(s => `${s.s}, das ${hhmm(s.from)} às ${hhmm(s.to)}`).join("; ") : "Sem horários registrados"}">${spans.map(s => `<i style="left:${s.a * 100}%;width:${Math.max(.6, (s.b - s.a) * 100)}%;background:${esc(subjColor(s.s))}"></i>`).join("")}</div>
+    <div class="hours"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div>
+    <div class="list" style="margin-top:12px">${spans.map(s => `<div class="dl"><i style="background:${esc(subjColor(s.s))}"></i><span class="grow">${esc(s.s)}</span><span class="sub">${hhmm(s.from)} às ${hhmm(s.to)}</span></div>`).join("")}${un.map(s => `<div class="dl"><i style="background:${esc(subjColor(s.subject))}"></i><span class="grow">${esc(s.subject || "Geral")}</span><span class="sub">${fmtHM(s.dur)}, sem horário</span></div>`).join("")}</div>
+    ${by.length > 1 ? `<div class="split">${by.map(([n, v]) => `<i title="${esc(n)}: ${fmtHM(v)}" style="flex:${v} 0 0;background:${esc(subjColor(n))}"></i>`).join("")}</div>` : ""}</div></div>`;
+}
+function evoYear(T) {
+  const cy = new Date().getFullYear(); if (!evo.year) evo.year = cy; const cards = evo.heat === "cartoes", today = dkey(), a = new Date(evo.year, 0, 1), n = Math.round((new Date(evo.year + 1, 0, 1) - a) / DAY);
+  const val = k => cards ? S.revlog[k]?.n || 0 : T[k]?.t || 0, max = cards ? Math.max(20, ...Object.keys(S.revlog).filter(k => k.startsWith(evo.year + "-")).map(k => S.revlog[k].n)) : S.settings.goalMin * 60;
+  let cells = "<span></span>".repeat((a.getDay() + 6) % 7), tot = 0, act = 0, past = 0;
+  for (let i = 0; i < n; i++) { const k = evoKey(a, i), v = val(k); if (k <= today) { past++; tot += v; if (v > 0) act++; } cells += `<i class="l${heatLvl(v, max)} ${k > today ? "fut" : ""} ${k === today ? "now" : ""}" data-hday="${k}" title="${fmtDate(k)}: ${cards ? `${v} ${v === 1 ? "revisão" : "revisões"}` : v ? fmtHM(v) : "sem estudo"}"></i>`; }
+  const R = studyRuns(T), first = R.days[0], span = first && first.startsWith(evo.year + "-") ? Math.round((parseDay(today < evo.year + "-12-31" ? today : evo.year + "-12-31") - parseDay(first)) / DAY) + 1 : past;
+  const st = (v, l) => `<div><b>${v}</b><span class="sub">${l}</span></div>`;
+  return `<div class="card" id="evoYear"><div class="ttl"><div class="row" style="gap:6px"><button class="icon-btn" id="yrPrev" aria-label="Ano anterior">‹</button><h2 style="margin:0">${evo.year}</h2><button class="icon-btn" id="yrNext" aria-label="Próximo ano" ${evo.year >= cy ? "disabled" : ""}>›</button></div><div class="tabs" id="evoHeat"><button data-ht="estudo" class="${cards ? "" : "on"}">Estudo</button><button data-ht="cartoes" class="${cards ? "on" : ""}">Cartões</button></div></div>
+    <div class="scroll-x" id="heatScroll"><div class="heat">${cells}</div></div>
+    <div class="hstats">${st(cards ? tot : fmtHM(tot), cards ? "revisões no ano" : "no ano")}${st(act ? (cards ? Math.round(tot / act) : fmtHM(tot / act)) : "—", "por dia ativo")}${st(span > 0 && act ? Math.round(act / span * 100) + "%" : "—", first && first.startsWith(evo.year + "-") ? "dos dias desde o começo" : "dos dias")}${st(`${R.best} ${R.best === 1 ? "dia" : "dias"}`, "maior sequência")}</div></div>`;
+}
+function evoRhythm() {
+  const rows = [...Array(14)].map((_, i) => { const k = evoKey(new Date(), -i); return { k, s: daySpans(k) }; }), on = rows.filter(r => r.s.length);
+  const avg = f => { const m = on.map(f); return m.reduce((a, b) => a + b, 0) / m.length; }, clock = m => { m = Math.round(m); return `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`; };
+  const from = r => r.s[0].a * 1440, to = r => Math.max(...r.s.map(x => x.b)) * 1440;
+  return `<div class="card" id="evoRhythm"><h2>Horário de estudo</h2><p class="sub expl">${on.length > 1 ? `Nos últimos 14 dias você começou perto das <b>${clock(avg(from))}</b> e terminou perto das <b>${clock(avg(to))}</b>.` : "Use o cronômetro ou o foco por alguns dias para ver a que horas você costuma estudar."}</p>
+    ${on.length ? `<div class="rhy">${rows.map(r => `<span class="sub">${parseDay(r.k).toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit" }).replace(".", "")}</span><div class="dayline sm">${r.s.map(s => `<i title="${esc(s.s)}: ${hhmm(s.from)} às ${hhmm(s.to)}" style="left:${s.a * 100}%;width:${Math.max(.6, (s.b - s.a) * 100)}%;background:${esc(subjColor(s.s))}"></i>`).join("")}</div>`).join("")}<span></span><div class="hours"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div></div>` : ""}</div>`;
+}
 function statsEstudo() {
-  const days = [...Array(30)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 29 + i); return dkey(d); });
-  const vals = days.map(k => secsOnDay(k)); const mx = Math.max(1, ...vals);
-  const bySubj = {}; S.sessions.forEach(s => bySubj[s.subject] = (bySubj[s.subject] || 0) + s.dur); const mxs = Math.max(1, ...Object.values(bySubj));
-  const rv = days.map(k => S.revlog[k] || { n: 0, ok: 0 }); const mxr = Math.max(1, ...rv.map(r => r.n));
-  const totRev = Object.values(S.revlog).reduce((a, r) => a + r.n, 0), totOk = Object.values(S.revlog).reduce((a, r) => a + r.ok, 0);
-  const mature = liveCards().filter(c => c.ivl >= 21).length;
+  const T = dayTotals(), mature = liveCards().filter(c => c.ivl >= 21).length;
   const deckAcc = topDecks().flatMap(d => [d, ...subDecks(d.id)]).map(d => { const c = deckParentOf(d) ? deckCards(d.id) : treeCards(d.id); const ok = c.reduce((a, x) => a + x.ok, 0), t = c.reduce((a, x) => a + x.ok + x.bad, 0); return { d, pct: t ? ok / t : null, t }; }).filter(x => x.t);
-  const goalDays = days.filter(k => secsOnDay(k) >= S.settings.goalMin * 60).length;
-  return `<div class="grid g4">
-    <div class="card"><div class="lbl">Estudo em 30 dias</div><div class="big">${fmtHM(vals.reduce((a, b) => a + b, 0))}</div><div class="sub">média ${fmtHM(vals.reduce((a, b) => a + b, 0) / 30)}/dia</div></div>
-    <div class="card"><div class="lbl">Dias com meta batida</div><div class="big">${goalDays}</div><div class="sub">de 30 · meta ${fmtHM(S.settings.goalMin * 60)}/dia</div></div>
-    <div class="card"><div class="lbl">Revisões de cartões</div><div class="big">${totRev}</div><div class="sub">${totRev ? Math.round(totOk / totRev * 100) : 0}% de acertos</div></div>
-    <div class="card"><div class="lbl">Cartões dominados</div><div class="big">${mature}</div><div class="sub">intervalo ≥ 21 dias · de ${liveCards().length}</div></div>
-  </div>
-  <div class="card"><div class="ttl"><h2>Tempo de estudo por dia</h2><span class="sub">verde = meta batida</span></div>
-    <p class="sub expl">Soma do cronômetro e das sessões registradas na aba Tempo, em cada um dos últimos 30 dias. O tempo das pendências não entra aqui.</p>
-    <div class="scroll-x"><div class="chart" style="min-width:560px">${days.map((k, i) => `<div class="c" title="${fmtDate(k)}: ${fmtHM(vals[i])}"><div class="bw"><div class="b ${i === 29 ? "today" : ""}" style="height:${vals[i] / mx * 100}%;${vals[i] >= S.settings.goalMin * 60 ? "background:var(--ok)" : ""}"></div></div><small>${i % 5 === 4 || i === 29 ? fmtDate(k).replace(".", "") : "&nbsp;"}</small></div>`).join("")}</div></div></div>
-  <div class="grid g2">
-    <div class="card"><h2>Tempo total por matéria</h2><p class="sub expl">Todo o tempo de estudo registrado desde o começo, separado por matéria.</p>${Object.keys(bySubj).length ? Object.entries(bySubj).sort((a, b) => b[1] - a[1]).map(([n, v]) => `<div class="hbar"><span class="n">${esc(n)}</span><div class="bar"><div style="width:${v / mxs * 100}%;background:${esc(subjColor(n))}"></div></div><span class="v">${fmtHM(v)}</span></div>`).join("") : `<div class="empty">Sem sessões registradas.</div>`}</div>
-    <div class="card"><h2>Acerto por pasta</h2><p class="sub expl">Ao revisar um flashcard você escolhe Errei, Difícil, Lembrei ou Fácil. Errei conta como erro e as outras três como acerto. A barra mostra a porcentagem de acertos de cada pasta (somando as subpastas) e de cada subpasta: vermelho abaixo de 60%, amarelo até 80%, verde acima.</p>${deckAcc.length ? deckAcc.sort((a, b) => a.pct - b.pct).map(x => `<div class="hbar"><span class="n" title="${esc(deckPath(x.d.id))}">${esc(deckPath(x.d.id))}</span><div class="bar"><div style="width:${x.pct * 100}%;background:${x.pct < .6 ? "var(--bad)" : x.pct < .8 ? "var(--warn)" : "var(--ok)"}"></div></div><span class="v">${Math.round(x.pct * 100)}%</span></div>`).join("") : `<div class="empty">Estude alguns cartões para ver.</div>`}</div>
-  </div>
-  <div class="card"><h2>Revisões por dia</h2><p class="sub expl">Quantos flashcards você avaliou em cada dia (passe o dedo ou o mouse na barra para ver os números). Revisar um pouco todo dia é o que faz a repetição espaçada funcionar: cada acerto empurra o cartão para mais longe, cada erro traz ele de volta.</p>
-    <div class="scroll-x"><div class="chart" style="min-width:560px;height:120px">${rv.map((r, i) => `<div class="c" title="${fmtDate(days[i])}: ${r.n} revisões, ${r.ok} acertos"><div class="bw"><div class="b" style="height:${r.n / mxr * 100}%;background:var(--info)"></div></div><small>${i % 5 === 4 || i === 29 ? fmtDate(days[i]).replace(".", "") : "&nbsp;"}</small></div>`).join("")}</div></div></div>`;
+  return `${evoKpis(T)}${evoTrend(T)}${evoCalendar(T)}${evoYear(T)}<div class="grid g2">${evoRhythm()}
+    <div class="card"><h2>Acerto por pasta</h2><p class="sub expl">Porcentagem de cartões que você lembrou. ${mature} de ${liveCards().length} já estão dominados (voltam só depois de 21 dias ou mais).</p>${deckAcc.length ? deckAcc.sort((a, b) => a.pct - b.pct).map(x => `<div class="hbar"><span class="n" title="${esc(deckPath(x.d.id))}">${esc(deckPath(x.d.id))}</span><div class="bar"><div style="width:${x.pct * 100}%;background:${x.pct < .6 ? "var(--bad)" : x.pct < .8 ? "var(--warn)" : "var(--ok)"}"></div></div><span class="v">${Math.round(x.pct * 100)}%</span></div>`).join("") : `<div class="empty">Estude alguns cartões para ver.</div>`}</div></div>`;
+}
+function bindEvo(v) {
+  if (!$("#evoTrend")) return;
+  const pop = (sel, x) => { const c = $(sel); if (c && !Motion.off()) c.animate([{ opacity: .2, transform: `translate${x ? "X" : "Y"}(${x || 14}px)` }, { opacity: 1, transform: "none" }], { duration: 340, easing: "cubic-bezier(.2,1.15,.4,1)" }); };
+  const grow = () => { if (!Motion.off()) document.querySelectorAll(".tcol").forEach((c, i) => c.animate([{ transform: "scaleY(0)" }, { transform: "none" }], { duration: 480, delay: i * 18, easing: "cubic-bezier(.3,1.25,.5,1)", fill: "backwards" })); };
+  v.querySelectorAll("[data-g2]").forEach(b => b.onclick = () => { if (evo.gran === b.dataset.g2) return; evo.gran = b.dataset.g2; render(); grow(); });
+  v.querySelectorAll("[data-esub]").forEach(b => b.onclick = () => { evo.subj = evo.subj === b.dataset.esub ? "" : b.dataset.esub; render(); grow(); });
+  const month = n => { const f = parseDay(evo.month + "-01"); evo.month = dkey(new Date(f.getFullYear(), f.getMonth() + n, 1)).slice(0, 7); render(); pop("#evoCal .cal", n * 36); };
+  $("#calPrev").onclick = () => month(-1); $("#calNext").onclick = () => month(1);
+  const day = k => { if (k > dkey()) return; evo.day = k; evo.month = k.slice(0, 7); render(); pop("#evoDay"); };
+  v.querySelectorAll("[data-cday]").forEach(b => b.onclick = () => day(b.dataset.cday));
+  v.querySelectorAll("[data-hday]").forEach(b => b.onclick = () => { day(b.dataset.hday); $("#evoCal").scrollIntoView({ behavior: Motion.off() ? "auto" : "smooth", block: "center" }); });
+  const year = n => { evo.year += n; render(); pop("#evoYear .heat", n * 36); };
+  $("#yrPrev").onclick = () => year(-1); $("#yrNext").onclick = () => year(1);
+  v.querySelectorAll("[data-ht]").forEach(b => b.onclick = () => { evo.heat = b.dataset.ht; render(); });
+  const h = $("#heatScroll"), now = h && h.querySelector(".now"); if (now) h.scrollLeft = Math.max(0, now.offsetLeft - h.clientWidth + 60);
 }
 function topContents(sims) {
   sims = sims || liveSims().filter(s => !statFolder || s.folder === statFolder);
@@ -4195,7 +4308,7 @@ function bindImport(v) {
   $("#impSubj").onchange = e => { IMP.subject = e.target.value; };
   $("#impDup").onchange = e => { IMP.skipDup = e.target.checked; impRefresh(false); };
   $("#impGo").onclick = impRun;
-  const od = $("#impOpen"); if (od) od.onclick = () => { fcDeck = IMP.done.deckId; go("flashcards"); };
+  const od = $("#impOpen"); if (od) od.onclick = () => { fcDeck = IMP.done.deckId; fcState = ""; go("flashcards"); };
   const dm = $("#impDismiss"); if (dm) dm.onclick = () => { IMP.done = null; render(); };
   impRefresh(true);
 }
@@ -4736,7 +4849,7 @@ function autoMigrateLocal() { // if the old app's keys exist in this same browse
 function applyTheme() { const r = document.documentElement; r.classList.toggle("light", !!S.settings.light); if (S.settings.accent && S.settings.accent !== "ambar") r.dataset.accent = S.settings.accent; else delete r.dataset.accent; }
 document.addEventListener("paste", e => { if (route !== "ia" || iaTab !== "gerar") return; const f = [...(e.clipboardData?.files || [])].filter(x => /^image\//.test(x.type)); if (f.length) { e.preventDefault(); addFiles(f); } });
 /* no iPad não existe "passar o mouse": tocar numa barra de gráfico mostra o valor */
-document.addEventListener("click", e => { const c = e.target.closest && e.target.closest(".chart .c[title]"); if (c && !c.dataset.sim && c.title) toast(c.title); });
+document.addEventListener("click", e => { const c = e.target.closest && e.target.closest(".chart .c[title], .tc[title]"); if (c && !c.dataset.sim && c.title) toast(c.title); });
 const BOOT_AT = Date.now();
 (async function boot() {
   $("#view").innerHTML = `<div class="empty">Carregando seus dados…</div>`;

@@ -142,7 +142,7 @@ async function scenarioSync(browser) {
   ok(await ev(B, () => S.tasks.some(t => t.text === "Offline 3") && !S.tasks.some(t => t.text === "Tarefa criada no iPad")), "depois de fechar e abrir sem internet, tudo continua no aparelho");
   cloud.setOffline("ipad", false);
   await ev(B, () => { Cloud.wait = 0; Cloud.offline = false; Cloud.flush(); });
-  await settle([A, B], 20000); await sleep(600);
+  await cloudReady(B); await settle([A, B], 20000); await sleep(600);   // sem esperar a reconexão, o teste às vezes media antes de subir
   ok(["Offline 1", "Offline 2", "Offline 3"].every(t => cloud.live("task").some(x => x.text === t)) && !cloud.live("task").some(x => x.text === "Tarefa criada no iPad"), "ao voltar a internet, subiu tudo (inclusive a exclusão)");
   ok(await ev(A, () => S.tasks.some(t => t.text === "Offline 2")), "PC recebeu as tarefas feitas offline no iPad");
 
@@ -337,6 +337,7 @@ async function scenarioExtra(browser, files) {
     if (which === "prioridades" || which === "all") await require("./prioridades").scenarioPrioridades(browser);
     if (which === "pendencias" || which === "all") await require("./pendencias").scenarioPendencias(browser);
     if (which === "simulados" || which === "all") await require("./simulados").scenarioSimulados(browser);
+    if (which === "novo" || which === "all") await require("./novo").scenarioNovo(browser);
     if (which === "redacao" || which === "all") await require("./redacao").scenarioRedacao(browser, files);
     if (which === "ano") await require("./ano").scenarioAno(browser);   // teste de carga: um ano de uso pesado (não entra no "all")
   } catch (e) { R.fail.push("EXCEÇÃO GERAL: " + (e.stack || e)); console.log(e); }

@@ -16,9 +16,27 @@ https://claude.ai/artifact/464ZVG7AE2rmrE9AqHwnCr
 cd memora/testes
 npm install
 npx playwright install chromium   # só se o Chromium do Playwright ainda não estiver instalado
-node e2e.js all                   # ou: web | ipad | sync | limits | migra | extra | gerar | cartoes | pastas | organizar | horarios | prioridades | pendencias | simulados | redacao
+node e2e.js all                   # ou: web | ipad | sync | limits | migra | extra | gerar | cartoes | pastas | organizar | horarios | prioridades | pendencias | simulados | redacao | novo
 node e2e.js ano                   # teste de carga: um ano de uso pesado (fora do "all")
 ```
+
+## Navegação e telas
+
+Cinco seções na barra de baixo: Hoje, Estudar, Erros, Mapa e Evolução. As telas antigas são abas dentro delas.
+
+- **Missão de hoje:** uma fila montada com pendências, cartões que vencem, horários, prioridade dos vestibulares e
+  erros sem motivo. O resto se conclui sozinho quando o trabalho é feito.
+- **Foco em tela cheia:** usa o mesmo cronômetro da aba Foco e tempo.
+- **Motivo do erro em um toque**, no caderno (`reasonAt` guarda quando foi classificado).
+- **Mapa da prova:** tamanho do círculo é o peso da matéria na nota; o anel é o acerto nos simulados.
+- **Matérias repetidas** ("Fisica" e "Física"): junta o nome em tudo que usa a matéria, com desfazer.
+- **Evolução:** semana atual comparada com a passada, tempo por matéria, calendário, linha do tempo do dia, mapa do
+  ano e horário de estudo. Só compara a pessoa com ela mesma. Só o cronômetro (`tm-`) sabe a hora real; sessões
+  registradas à mão aparecem como "sem horário".
+- **Animações:** objeto `Motion`. Com "Reduzir movimento" ligado no aparelho, nada se mexe.
+
+Os cartões usam o FSRS-6 com os pesos padrão e retenção de 90% (`d` dificuldade, `s` estabilidade, `last` última
+revisão). Cartões antigos entram a partir do intervalo que já tinham, sem perder o progresso.
 
 ## Simulados inéditos com IA
 
