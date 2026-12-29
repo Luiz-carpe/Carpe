@@ -396,6 +396,34 @@ main{overflow-x:clip;padding-bottom:calc(var(--dock) + 32px)}
 @media (max-width:860px){.today,.mapgrid{grid-template-columns:minmax(0,1fr)}.bubbles{--k:34px}}
 @media (max-width:480px){.treasons{grid-template-columns:repeat(2,minmax(0,1fr))}.bubbles{--k:31px}.mxin{padding-left:14px}.tabs a{padding:7px 11px;font-size:.86rem}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+a.pill{color:inherit;text-decoration:none}
+.glo[data-go]{cursor:pointer;transition:transform .4s var(--spring)}.glo[data-go]:active{transform:scale(.97)}
+/* brilho suave: luz de fundo, halo no que está ativo e luz que acompanha o toque. Só sombras e gradientes, sem desfoque, para não pesar */
+:root{--gl:1}:root.light{--gl:.45}
+.app::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(70% 46% at 50% -8%,color-mix(in srgb,var(--accent) calc(20% * var(--gl)),transparent),transparent),radial-gradient(52% 40% at 100% 78%,color-mix(in srgb,var(--info) calc(11% * var(--gl)),transparent),transparent)}
+@keyframes aura{from{opacity:.65}to{opacity:1}}
+.card{box-shadow:inset 0 1px 0 color-mix(in srgb,#fff calc(7% * var(--gl)),transparent),0 10px 34px -22px color-mix(in srgb,var(--accent) calc(55% * var(--gl)),transparent)}
+/* sem mudar o position dos cartões que ficam presos no topo */
+:where(.card){position:relative}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .7s;background:radial-gradient(230px circle at var(--gx,50%) var(--gy,50%),color-mix(in srgb,var(--accent) calc(17% * var(--gl)),transparent),transparent 72%)}
+.card.lit::after{opacity:1;transition-duration:.12s}
+@media (hover:hover){.card:hover::after{opacity:1;transition-duration:.25s}}
+.glo{--k:var(--accent);background:radial-gradient(130% 110% at 100% 0,color-mix(in srgb,var(--k) calc(19% * var(--gl)),transparent),transparent 62%),var(--panel)}
+.glo.g2x{--k:var(--orange)}.glo.g3x{--k:var(--info)}.glo.g4x{--k:var(--ok)}
+.glo .big{text-shadow:0 0 22px color-mix(in srgb,var(--k) calc(60% * var(--gl)),transparent)}
+.kpi:not(.up){background:radial-gradient(130% 110% at 100% 0,color-mix(in srgb,var(--k,var(--accent)) calc(17% * var(--gl)),transparent),transparent 62%),var(--panel)}
+.kpi.up{box-shadow:0 0 34px -8px color-mix(in srgb,var(--ok) calc(60% * var(--gl)),transparent)}
+.btn.pri:not(:disabled){box-shadow:0 0 24px -4px color-mix(in srgb,var(--accent) calc(58% * var(--gl)),transparent),inset 0 1px 0 rgba(255,255,255,.28)}
+.dock .blob{box-shadow:0 0 26px -2px color-mix(in srgb,var(--accent) calc(62% * var(--gl)),transparent),inset 0 1px 0 rgba(255,255,255,.3)}
+.bar{overflow:visible}.bar>div{box-shadow:0 0 12px -1px color-mix(in srgb,var(--accent) calc(45% * var(--gl)),transparent)}
+.chart .c .b,.tc.top .tcol{box-shadow:0 0 18px -5px color-mix(in srgb,var(--accent) calc(70% * var(--gl)),transparent)}
+.chart .c .b.today{box-shadow:0 0 0 2px var(--fg) inset,0 0 18px -4px color-mix(in srgb,var(--fg) calc(50% * var(--gl)),transparent)}
+.chart .c .b[style*="--ok"]:not(.today){box-shadow:0 0 18px -5px color-mix(in srgb,var(--ok) calc(70% * var(--gl)),transparent)}
+.donut{overflow:visible;filter:drop-shadow(0 0 9px color-mix(in srgb,var(--accent) calc(26% * var(--gl)),transparent))}
+.pring svg{overflow:visible}.pring .arc{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--accent) calc(60% * var(--gl)),transparent))}
+.pring::before{content:"";position:absolute;inset:-12%;border-radius:50%;pointer-events:none;background:radial-gradient(circle,color-mix(in srgb,var(--accent) calc(17% * var(--gl)),transparent),transparent 68%);animation:aura 5s ease-in-out infinite alternate}
+.bubble.on{box-shadow:0 0 34px -4px color-mix(in srgb,var(--c) calc(62% * var(--gl)),transparent)}
+.l4{box-shadow:0 0 12px -2px color-mix(in srgb,var(--accent) calc(60% * var(--gl)),transparent)}
 </style>
 
 <div class="app">
@@ -1239,13 +1267,13 @@ function formData(root) { const o = {}; root.querySelectorAll("[name]").forEach(
 
 /* ============ routing ============ */
 const GROUPS = [
-  { id: "hoje", label: "Hoje", ico: "painel", r: ["painel", "pendencias", "horarios"] },
+  { id: "hoje", label: "Hoje", ico: "painel", r: ["painel", "missao", "resumo", "pendencias", "horarios", "fracos"] },
   { id: "estudar", label: "Estudar", ico: "flashcards", r: ["flashcards", "tempo", "ia"] },
   { id: "erros", label: "Erros", ico: "erros", r: ["erros", "simulados"] },
   { id: "mapa", label: "Mapa", ico: "mapa", r: ["mapa", "provas"] },
   { id: "evolucao", label: "Evolução", ico: "estatisticas", r: ["estatisticas", "dados"] }
 ];
-const SUBLABEL = { painel: "Hoje", pendencias: "Pendências", horarios: "Horários", flashcards: "Flashcards", tempo: "Foco e tempo", ia: "Memora IA", erros: "Caderno de erros", simulados: "Simulados", mapa: "Mapa da prova", provas: "Provas", estatisticas: "Estatísticas", dados: "Dados" };
+const SUBLABEL = { painel: "Hoje", missao: "Missão", resumo: "Estudo", fracos: "Pontos fracos", pendencias: "Pendências", horarios: "Horários", flashcards: "Flashcards", tempo: "Foco e tempo", ia: "Memora IA", erros: "Caderno de erros", simulados: "Simulados", mapa: "Mapa da prova", provas: "Provas", estatisticas: "Estatísticas", dados: "Dados" };
 const ROUTES = GROUPS.flatMap(g => g.r.map(r => [r, SUBLABEL[r]]));
 const groupOf = r => GROUPS.find(g => g.r.includes(r)) || GROUPS[0];
 let route = "painel";
@@ -1304,6 +1332,7 @@ function render() {
   const fn = VIEWS[route] || VIEWS.painel;
   v.innerHTML = subnavHTML() + fn();
   (BIND[route] || (() => {}))(v);
+  const sn = $("#subnav"), so = sn && sn.querySelector(".on"); if (so && sn.scrollWidth > sn.clientWidth) sn.scrollLeft = so.offsetLeft - (sn.clientWidth - so.offsetWidth) / 2;   // muitas abas no celular: a atual fica à vista
   Motion.after(v, snap); paintFocus();
 }
 
@@ -1328,8 +1357,8 @@ const Motion = {
     return snap;
   },
   after(v, snap) {
-    const k = this.viewKey(), changed = k.key !== this.key, sameGroup = groupOf(this.key.split("|")[0] || route) === groupOf(route);
-    if (changed) { this.dir = k.pos >= this.pos ? 1 : -1; this.at = performance.now(); this.key = k.key; this.pos = k.pos; this.keepNav = sameGroup; }
+    const k = this.viewKey(), changed = k.key !== this.key;
+    if (changed) { this.dir = k.pos >= this.pos ? 1 : -1; this.at = performance.now(); this.key = k.key; this.pos = k.pos; }
     const tap = this.tap; this.tap = "";
     if (this.off()) return;
     const gone = performance.now() - this.at;
@@ -1353,7 +1382,7 @@ const Motion = {
   },
   enter(v, gone) {
     const o = (delay, duration, easing) => ({ delay: delay - gone, duration, easing, fill: "backwards" });
-    [...v.children].filter(el => !(el.id === "subnav" && this.keepNav)).slice(0, 8).forEach((el, i) => el.animate([{ opacity: 0, transform: `translateX(${this.dir * 56}px)` }, { opacity: 1, transform: "none" }], o(i * 40, 420, "cubic-bezier(.2,1.1,.4,1)")));
+    [...v.children].filter(el => el.id !== "subnav").slice(0, 8).forEach((el, i) => el.animate([{ opacity: 0, transform: `translateX(${this.dir * 56}px)` }, { opacity: 1, transform: "none" }], o(i * 40, 420, "cubic-bezier(.2,1.1,.4,1)")));
     v.querySelectorAll(".bubble").forEach((el, i) => el.animate([{ opacity: 0, scale: .4 }, { opacity: 1, scale: 1 }], o(i * 35, 420, "cubic-bezier(.3,1.5,.5,1)")));
     [...v.querySelectorAll(".bar>div")].slice(0, 60).forEach(el => el.animate([{ width: 0 }, { width: el.style.width }], o(80, 700, "cubic-bezier(.2,.9,.3,1)")));
     [...v.querySelectorAll(".chart .b,.spark i")].slice(0, 80).forEach((el, i) => { el.style.transformOrigin = "bottom"; el.animate([{ transform: "scaleY(0)" }, { transform: "none" }], o(60 + i * 18, 520, "cubic-bezier(.3,1.25,.5,1)")); });
@@ -1381,6 +1410,12 @@ const Motion = {
     if (g && el) el.animate([{ opacity: 0, transform: "translateY(26px) scale(.95)" }, { opacity: 1, transform: "none" }], { delay: 70, duration: 380, easing: "cubic-bezier(.2,1.3,.4,1)", fill: "backwards" });
   }
 };
+/* luz que acompanha o toque ou o mouse dentro do cartão */
+["pointerdown", "pointermove"].forEach(t => document.addEventListener(t, e => {
+  const c = e.target.closest?.(".card"); if (!c || (t === "pointermove" && e.pointerType !== "mouse")) return;
+  const r = c.getBoundingClientRect(); c.style.setProperty("--gx", e.clientX - r.left + "px"); c.style.setProperty("--gy", e.clientY - r.top + "px");
+  if (t === "pointerdown") { c.classList.add("lit"); setTimeout(() => c.classList.remove("lit"), 420); }
+}, { passive: true }));
 document.addEventListener("click", e => { const c = e.target.closest?.(".chk,.bchk,.mchk"), it = c && c.closest(Motion.Q.map(q => `[data-${q}]`).join()); Motion.tap = it ? Motion.idOf(it) : ""; }, true);
 
 /* ============ time / sessions ============ */
@@ -1426,6 +1461,7 @@ function pomoCheck() {
 function paintClock() {
   const el = $("#clock"); if (el) { const t = S.timer; const e = timerElapsed(); el.textContent = t.mode === "pomodoro" ? fmtClock(Math.max(0, t.pomoMin * 60 - e)) : fmtClock(e); }
   const td = $("#todayTotal"); if (td) td.textContent = fmtHM(secsOnDay(dkey()));
+  const tb = $("#todayBar"); if (tb) tb.style.width = Math.min(100, secsOnDay(dkey()) / (S.settings.goalMin * 60) * 100) + "%";
   const tr = $("#todayRing"); if (tr) tr.style.strokeDashoffset = ringOff(secsOnDay(dkey()) / (S.settings.goalMin * 60)); if (tr && secsOnDay(dkey()) >= 1) tr.style.opacity = 1;
   tickFocus();
   document.querySelectorAll("[data-tt]").forEach(el => { const t = S.tasks.find(x => x.id === el.dataset.tt); if (t && t.runStart) el.textContent = fmtClock(taskSec(t)); });
@@ -1673,6 +1709,21 @@ function bindDup() {
   if (a) a.onclick = () => { const back = mergeSubjects(dupGroups()); render(); toastUndo("Matérias juntadas", () => { back(); render(); toast("Desfeito"); }); };
   if (b) b.onclick = () => { S.settings.dupOff = dupSig(dupGroups()); commit("settings"); render(); };
 }
+VIEWS.missao = () => {
+  const today = secsOnDay(dkey()), goal = S.settings.goalMin * 60, ring = ringOff(today / goal);
+  return `${dupHTML(true)}
+  <div class="today">
+    <div class="hero"><div class="pring"><svg viewBox="0 0 200 200" role="img" aria-label="Estudo de hoje em relação à meta"><circle cx="100" cy="100" r="90"/><circle class="arc" id="todayRing" cx="100" cy="100" r="90" pathLength="100" style="stroke-dashoffset:${ring};${today >= goal ? "stroke:var(--ok)" : ""}${today < 1 ? ";opacity:0" : ""}"/></svg>
+      <div class="in"><span class="num" id="todayTotal">${fmtHM(today)}</span><button class="linkbtn" id="editGoal">${today >= goal ? "Meta batida! " : ""}meta ${fmtHM(goal)} · alterar</button></div></div>
+      <button class="btn pri big-cta" id="goFocus">${S.timer.running ? "Voltar ao foco" : S.timer.acc ? "Continuar estudo" : "Entrar em foco"}</button></div>
+    ${missionHTML()}
+  </div>`;
+};
+BIND.missao = v => {
+  bindBlkChecks(v); bindMission(v); bindDup(v); bindCommon(v);
+  $("#editGoal").onclick = editGoal;
+  $("#goFocus").onclick = e => openFocus({ from: e.currentTarget });
+};
 VIEWS.painel = () => {
   const today = secsOnDay(dkey()), goal = S.settings.goalMin * 60;
   const pend = S.tasks.filter(t => t.status !== "done");
@@ -1682,45 +1733,48 @@ VIEWS.painel = () => {
   const nextPend = next ? (next.tasks || []).filter(t => !t.done).length : 0;
   const due = dueCards().length, nw = newCards().length;
   const blocks = S.agenda.filter(b => b.day === todayWd()).sort((a, b) => a.start.localeCompare(b.start));
-  const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return d; });
-  const vals = days.map(d => secsOnDay(dkey(d))); const mx = Math.max(goal, ...vals, 1);
   const first = !S.tasks.length && !S.sessions.length && !liveCards().length && !S.exams.length;
-  const lastSim = liveSims().sort((a, b) => (b.date || "").localeCompare(a.date || "") || b.createdAt - a.createdAt)[0];
-  const ring = ringOff(today / goal);
   return `
   <div class="head"><div><h1>${greet()}</h1><p>${new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}${streak() ? ` · sequência de ${streak()} dia${streak() > 1 ? "s" : ""} estudando` : ""}</p></div>
-  ${next ? `<a class="btn" href="#provas"><span style="overflow-wrap:anywhere;white-space:normal">${esc(next.name)} ${daysUntil(next.date) === 0 ? "é hoje" : `em ${daysUntil(next.date)} dia${daysUntil(next.date) > 1 ? "s" : ""}`}${nextPend ? ` · ${nextPend} tarefa${nextPend > 1 ? "s" : ""}` : ""}</span></a>` : `<a class="btn ghost" href="#provas">Cadastrar próxima prova</a>`}</div>
+  <div class="row"><button class="btn" id="goFocus">${S.timer.running ? "Cronômetro rodando" : "Iniciar estudo"}</button><button class="btn pri" data-go="flashcards" ${due ? "" : "disabled"}>${due ? `Revisar ${nCards(due)}` : "Nenhum cartão para hoje"}</button></div></div>
   ${first ? `<div class="note warn"><b>Primeira vez aqui?</b> Comece cadastrando suas provas em <a href="#provas" style="color:var(--accent)">Provas</a> e suas matérias em <a href="#dados" style="color:var(--accent)">Dados</a>. Tudo é salvo sozinho na nuvem da sua conta Claude e aparece em todos os aparelhos em que você abrir o Memora.</div>` : ""}
-  ${dupHTML(true)}
-  <div class="today">
-    <div class="hero"><div class="pring"><svg viewBox="0 0 200 200" role="img" aria-label="Estudo de hoje em relação à meta"><circle cx="100" cy="100" r="90"/><circle class="arc" id="todayRing" cx="100" cy="100" r="90" pathLength="100" style="stroke-dashoffset:${ring};${today >= goal ? "stroke:var(--ok)" : ""}${today < 1 ? ";opacity:0" : ""}"/></svg>
-      <div class="in"><span class="num" id="todayTotal">${fmtHM(today)}</span><button class="linkbtn" id="editGoal">${today >= goal ? "Meta batida! " : ""}meta ${fmtHM(goal)} · alterar</button></div></div>
-      <button class="btn pri big-cta" id="goFocus">${S.timer.running ? "Voltar ao foco" : S.timer.acc ? "Continuar estudo" : "Entrar em foco"}</button></div>
-    ${missionHTML()}
+  <div class="grid g4">
+    <div class="card glo"><div class="lbl">Estudo hoje</div><div class="big" id="todayTotal">${fmtHM(today)}</div><div class="bar" style="margin-top:8px"><div id="todayBar" style="width:${Math.min(100, today / goal * 100)}%;${today >= goal ? "background:var(--ok)" : ""}"></div></div><button class="linkbtn" id="editGoal" style="margin-top:6px">${today >= goal ? "Meta batida! " : ""}meta ${fmtHM(goal)} · alterar</button></div>
+    <div role="button" tabindex="0" data-go="pendencias" class="card glo g2x"><div class="lbl">Pendências</div><div class="big">${pend.length}</div><div class="sub">${doing.length ? `<span style="color:var(--accent)">${doing.length} em andamento</span> · ` : ""}${late ? `<span style="color:var(--bad)">${late} atrasada${late > 1 ? "s" : ""}</span>` : "nenhuma atrasada"}</div></div>
+    <div role="button" tabindex="0" data-go="flashcards" class="card glo g3x"><div class="lbl">Cartões para hoje</div><div class="big">${due}</div><div class="sub">${nw} novos aguardando</div></div>
+    <div role="button" tabindex="0" data-go="provas" class="card glo g4x"><div class="lbl">Próxima prova</div>${next ? `<div class="big">${daysUntil(next.date) === 0 ? "Hoje" : daysUntil(next.date) + " d"}</div><div class="sub" style="overflow-wrap:anywhere">${esc(next.name)} · ${fmtDate(next.date)}</div>${nextPend ? `<a class="sub urg-${urg(daysUntil(next.date))}" href="#provas">${nextPend} tarefa${nextPend > 1 ? "s" : ""} até a prova</a>` : ""}` : `<div class="big">—</div><div class="sub">cadastre em Provas</div>`}</div>
   </div>
+  <div class="card"><div class="ttl"><h2>Hoje na agenda</h2><a class="btn sm ghost" href="#horarios">Ver semana</a></div>
+      ${blocks.length ? `<div class="list">${blocks.map(b => `<div class="item blkrow ${blkDone(b, dkey()) ? "bdone" : ""}" style="--c:${esc(subjColor(b.subject))}">${blkChk(b, dkey(), `${b.title || b.subject || "Bloco"} de hoje feito`)}<span class="mono" style="color:var(--muted)">${esc(b.start)}–${esc(b.end)}</span><div class="grow t">${esc(b.title || b.subject)}</div>${subjPill(b.subject)}</div>`).join("")}</div>` : `<div class="empty">Nada marcado para ${WDL[todayWd()].toLowerCase()}. Monte sua rotina em Horários.</div>`}</div>`;
+};
+VIEWS.resumo = () => {
+  const goal = S.settings.goalMin * 60;
+  const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return d; });
+  const vals = days.map(d => secsOnDay(dkey(d))); const mx = Math.max(goal, ...vals, 1);
+  return `<div class="head"><div><h1>Meu estudo</h1><p>Por onde seu tempo foi nos últimos dias</p></div><a class="btn" href="#estatisticas">Ver Evolução</a></div>
   <div class="grid g2">
     <div class="card"><div class="ttl"><h2>Matérias estudadas</h2><div class="tabs" id="pieR">${[[7, "7 dias"], [30, "30 dias"], [0, "Tudo"]].map(([v, l]) => `<button data-v="${v}" class="${pieRange === v ? "on" : ""}">${l}</button>`).join("")}</div></div>
       ${donut(studyBySubject(pieRange), { empty: "Use o cronômetro ou registre sessões na aba Tempo para ver a divisão por matéria.", aria: "Tempo de estudo por matéria" })}</div>
     <div class="card"><div class="ttl"><h2>Últimos 7 dias</h2><span class="sub">${fmtHM(vals.reduce((a, b) => a + b, 0))} no total</span></div>
       <div class="chart">${days.map((d, i) => `<div class="c" title="${fmtHM(vals[i])}"><small>${vals[i] ? fmtHM(vals[i]) : "&nbsp;"}</small><div class="bw"><div class="b ${i === 6 ? "today" : ""}" style="height:${vals[i] / mx * 100}%;${vals[i] >= goal ? "background:var(--ok)" : ""}"></div></div><small>${WD[(d.getDay() + 6) % 7]}</small></div>`).join("")}</div>
       <p class="sub" style="margin:8px 0 0">Barras verdes: dias em que você bateu a meta.</p></div>
-  </div>
-  <div class="grid g2">
-    <div class="card"><div class="ttl"><h2>Pontos fracos</h2><a class="btn sm ghost" href="#ia">Reforçar com IA</a></div>
-      ${weakList(5)}
-      ${S.errors.some(e => !e.reviewed) ? `<div class="item" style="margin-top:6px;border-top:1px solid var(--line)"><div class="grow"><div class="lbl">Caderno de erros</div><div class="t">${S.errors.filter(e => !e.reviewed).length} para revisar</div></div><a class="pill" href="#erros">Abrir</a></div>` : ""}
-      ${lastSim ? `<div class="item" style="margin-top:6px;border-top:1px solid var(--line)"><div class="grow"><div class="lbl">Último simulado</div><div class="t">${esc(lastSim.name)}</div></div>${(() => { const st = simStats(lastSim); const todo = lastSim.gen && !takeDone(lastSim); return `<a class="pill" href="#simulados" data-opensim="${lastSim.id}" style="color:${!todo && st.any ? pctColor(st.pct * 100) : "var(--muted)"}">${todo ? "fazer a prova" : st.any ? Math.round(st.pct * 100) + "%" : "a corrigir"}</a>`; })()}</div>` : ""}</div>
-    <div class="card"><div class="ttl"><h2>Tempo gasto nas tarefas</h2><a class="btn sm ghost" href="#pendencias">Pendências</a></div>
-      ${donut(taskBySubject(), { fmt: fmtShort, empty: "Toque numa pendência para começar a fazê-la. O tempo gasto aparece aqui, separado do tempo de estudo.", aria: "Tempo gasto nas tarefas por matéria" })}</div>
   </div>`;
 };
+BIND.resumo = v => v.querySelectorAll("#pieR button").forEach(b => b.onclick = () => { pieRange = +b.dataset.v; render(); });
+VIEWS.fracos = () => {
+  const lastSim = liveSims().sort((a, b) => (b.date || "").localeCompare(a.date || "") || b.createdAt - a.createdAt)[0];
+  return `<div class="head"><div><h1>Pontos fracos</h1><p>O que você mais erra, para reforçar primeiro</p></div></div>
+    <div class="card"><div class="ttl"><h2>Cartões que você mais erra</h2><a class="btn sm ghost" href="#ia">Reforçar com IA</a></div>
+      ${weakList(5)}
+      ${S.errors.some(e => !e.reviewed) ? `<div class="item" style="margin-top:6px;border-top:1px solid var(--line)"><div class="grow"><div class="lbl">Caderno de erros</div><div class="t">${S.errors.filter(e => !e.reviewed).length} para revisar</div></div><a class="pill" href="#erros">Abrir</a></div>` : ""}
+      ${lastSim ? `<div class="item" style="margin-top:6px;border-top:1px solid var(--line)"><div class="grow"><div class="lbl">Último simulado</div><div class="t">${esc(lastSim.name)}</div></div>${(() => { const st = simStats(lastSim); const todo = lastSim.gen && !takeDone(lastSim); return `<a class="pill" href="#simulados" data-opensim="${lastSim.id}" style="color:${!todo && st.any ? pctColor(st.pct * 100) : "var(--muted)"}">${todo ? "fazer a prova" : st.any ? Math.round(st.pct * 100) + "%" : "a corrigir"}</a>`; })()}</div>` : ""}</div>`;
+};
+BIND.fracos = v => v.querySelectorAll("[data-opensim]").forEach(a => a.onclick = () => { const s = SIMS[a.dataset.opensim]; if (s) { simFolder = s.folder; simOpen = s.id; } });
 BIND.painel = v => {
-  bindBlkChecks(v); bindMission(v); bindDup(v);
-  bindCommon(v); bindTasks(v);
-  v.querySelectorAll("#pieR button").forEach(b => b.onclick = () => { pieRange = +b.dataset.v; render(); });
+  bindBlkChecks(v); bindCommon(v);
+  v.querySelectorAll("[data-go][tabindex]").forEach(c => c.onkeydown = e => { if (e.key === "Enter") go(c.dataset.go); });
   $("#editGoal").onclick = editGoal;
   $("#goFocus").onclick = e => openFocus({ from: e.currentTarget });
-  v.querySelectorAll("[data-opensim]").forEach(a => a.onclick = () => { const s = SIMS[a.dataset.opensim]; if (s) { simFolder = s.folder; simOpen = s.id; } });
 };
 function editGoal() {
   const g = S.settings.goalMin;

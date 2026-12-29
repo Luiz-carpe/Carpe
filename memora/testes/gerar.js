@@ -83,7 +83,7 @@ async function scenarioGerar(browser, files) {
   await step("painel mostra Fazer a prova e abre o simulado mesmo com o formulário aberto", async () => {
     await ev(A, () => { simOpen = null; simFolder = null; go("simulados"); });
     await u.tap("#genNew"); await u.waitFor(() => !!document.querySelector("#gModel"));
-    await u.go("painel");
+    await u.go("fracos");
     ok(/fazer a prova/.test(await u.st(id => document.querySelector(`[data-opensim="${id}"]`)?.textContent || "", sid)), "painel: último simulado com Fazer a prova (não 0%)");
     await u.tap(`[data-opensim="${sid}"]`);
     await u.waitFor(() => route === "simulados");

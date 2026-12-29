@@ -24,7 +24,8 @@ node e2e.js ano                   # teste de carga: um ano de uso pesado (fora d
 
 Cinco seções na barra de baixo: Hoje, Estudar, Erros, Mapa e Evolução. As telas antigas são abas dentro delas.
 
-- **Missão de hoje:** uma fila montada com pendências, cartões que vencem, horários, prioridade dos vestibulares e
+- **Hoje:** só os indicadores e a agenda do dia. O resto do painel antigo fica em abas: Estudo, Pendências, Horários e Pontos fracos.
+- **Missão**, aba dentro de Hoje: uma fila montada com pendências, cartões que vencem, horários, prioridade dos vestibulares e
   erros sem motivo. O resto se conclui sozinho quando o trabalho é feito.
 - **Foco em tela cheia:** usa o mesmo cronômetro da aba Foco e tempo.
 - **Motivo do erro em um toque**, no caderno (`reasonAt` guarda quando foi classificado).

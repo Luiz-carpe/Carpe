@@ -148,7 +148,7 @@ async function scenarioSimulados(browser) {
     ok(await u.st(() => document.querySelectorAll(".chart.perf .c[data-sim]").length >= 2), "estatísticas de simulados com o gráfico");
     await u.tap(`.chart.perf .c[data-sim="${sid}"]`);
     ok(await u.st(id => route === "simulados" && simOpen === id, sid), "tocar na barra abre o simulado");
-    await u.go("painel");
+    await u.go("fracos");
     ok(await u.st(() => /%/.test(document.querySelector("[data-opensim]")?.textContent || "")), "painel mostra o último simulado");
   });
   await step("excluir e desfazer (simulado e pasta)", async () => {
@@ -166,6 +166,7 @@ async function scenarioSimulados(browser) {
     const C = await openDevice(browser, cloud, { device: "phone", name: "celular" }); C.touch = true;
     await cloudReady(C);
     await ev(C, ([f, id]) => { simFolder = f; simOpen = id; go("simulados"); }, [fd, sid]);
+    await sleep(900);   // espera a primeira sincronização redesenhar a tela
     await typeIn(C, 50, "c", "Genética mendeliana"); await tapR(C, 50, "e");
     await sleep(800);
     const q50 = await ev(C, id => ({ c: SIMS[id].q[50].c, r: SIMS[id].q[50].r, val: document.querySelector('[data-q="50"] [data-f="c"]')?.value }), sid);

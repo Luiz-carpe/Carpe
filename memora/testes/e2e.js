@@ -19,7 +19,7 @@ async function makeFiles(browser) {
 const errorsOf = (dev, cloud) => [...dev.errors, ...cloud.events.filter(e => e.name === "error").map(e => e.msg)].filter(e => !/favicon|net::ERR/.test(e));
 async function shotAll(dev, prefix) {
   const u = U(dev); const over = [];
-  for (const r of ["painel", "pendencias", "tempo", "provas", "horarios", "simulados", "erros", "mapa", "flashcards", "ia", "estatisticas", "dados"]) {
+  for (const r of ["painel", "missao", "resumo", "fracos", "pendencias", "tempo", "provas", "horarios", "simulados", "erros", "mapa", "flashcards", "ia", "estatisticas", "dados"]) {
     await ev(dev, r => { studyState = null; simOpen = null; simFolder = null; fcDeck = null; go(r); }, r); await sleep(250);
     const o = await ev(dev, () => document.documentElement.scrollWidth - innerWidth); if (o > 0) over.push(r + ":" + o);
     await dev.page.screenshot({ path: path.join(SHOTS, `${prefix}-${r}.png`) });
