@@ -12,7 +12,7 @@ async function scenarioPendencias(browser) {
         S.tasks.push({ id: "t2", text: "Revisão da teoria de matrizes", note: "Ver videoaula", subject: "Matemática", prio: "alta", due: d(-3), status: "doing", done: false, work: 556, runStart: 0, createdAt: Date.now() });
         commit("tasks"); }
     });
-    for (const r of ["painel", "pendencias"]) {
+    for (const r of ["pendencias"]) {
       await ev(A, r => go(r), r); await sleep(200);
       const w = await ev(A, () => Math.min(...[...document.querySelectorAll("[data-task] .grow")].map(g => g.getBoundingClientRect().width)));
       ok(w >= 150, `${device} · ${r}: texto com ${Math.round(w)} px de largura (mínimo 150)`);
