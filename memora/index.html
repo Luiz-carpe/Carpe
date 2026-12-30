@@ -1293,7 +1293,10 @@ function go(r) {
   try { if (location.hash !== "#" + r) location.hash = r; } catch {}
 }
 /* formulários sem <form>: o app roda em moldura que bloqueia envio de formulário */
-function runForm(f) { if (f && typeof f.onsubmit === "function") f.onsubmit({ target: f, preventDefault() {} }); }
+function runForm(f) {
+  const miss = f && [...f.querySelectorAll("[required]")].find(i => !i.value.trim());
+  if (miss) { miss.focus(); const l = miss.closest("label")?.querySelector("span")?.textContent || miss.getAttribute("aria-label") || miss.placeholder; return toast(`Falta preencher: ${l}`); }
+  if (f && typeof f.onsubmit === "function") f.onsubmit({ target: f, preventDefault() {} }); }
 document.addEventListener("click", e => {
   const s = e.target.closest && e.target.closest("[data-submit]");
   if (s) { const f = s.closest("[data-form]"); if (f) { e.preventDefault(); runForm(f); } }
@@ -1940,7 +1943,7 @@ VIEWS.provas = () => {
     <div class="etasks"><div class="row" style="justify-content:space-between"><h3>Tarefas até a prova</h3><span class="sub">${tk.length ? `${tk.length - pend} de ${tk.length} feitas` : ""}</span></div>
       ${tk.length && pend === 0 ? `<div class="sub" style="color:var(--ok)">Tudo pronto para esta prova.</div>` : ""}
       ${sorted.map(t => `<div class="etask ${t.done ? "ok" : u}" data-et="${t.id}"><button class="chk ${t.done ? "on" : ""}" data-eact="toggle" aria-label="${t.done ? "Desmarcar" : "Marcar como feita"}"></button><span class="t">${esc(t.text)}</span>${t.subject ? subjPill(t.subject) : ""}<button class="icon-btn" data-eact="del" aria-label="Excluir tarefa">${ico("trash")}</button></div>`).join("")}
-      ${d >= 0 ? `<div data-form class="row" data-etform style="flex-wrap:nowrap"><input type="text" id="et-${e.id}" placeholder="Ex.: Resolver provas antigas" aria-label="Nova tarefa até ${esc(e.name)}" style="flex:1"><button class="btn sm pri" type="button" data-submit>${ico("plus")}Tarefa</button></div>` : ""}
+      ${d >= 0 ? `<div data-form class="row" data-etform style="flex-wrap:nowrap"><input type="text" required id="et-${e.id}" placeholder="Ex.: Resolver provas antigas" aria-label="Nova tarefa até ${esc(e.name)}" style="flex:1"><button class="btn sm pri" type="button" data-submit>${ico("plus")}Tarefa</button></div>` : ""}
     </div></div>`;
   };
   return `<div class="head"><div><h1>Provas e contagem regressiva</h1><p>${up.length} próximas · cada prova tem a própria lista de tarefas, separada das pendências do dia a dia</p></div></div>
@@ -3947,7 +3950,7 @@ VIEWS.dados = () => {
   </div></div>
   <div class="grid g2">
   <div class="card"><h2>Matérias</h2><p class="sub" style="margin:0 0 8px">As matérias e suas cores aparecem em pendências, cronômetro, horários, pastas de cartões e nos gráficos de setores.</p>
-    <div data-form class="row" id="subjForm" style="margin-bottom:8px"><input type="text" id="newSubj" placeholder="Nova matéria" maxlength="40" style="flex:1"><button class="btn" type="button" data-submit>${ico("plus")}Adicionar</button></div>
+    <div data-form class="row" id="subjForm" style="margin-bottom:8px"><input type="text" required id="newSubj" placeholder="Nova matéria" maxlength="40" style="flex:1"><button class="btn" type="button" data-submit>${ico("plus")}Adicionar</button></div>
     ${dupHTML()}${subjects().length ? `<div class="list">${subjects().map((s, i) => `<div class="item" data-subj="${i}"><input type="color" value="${esc(s.color)}" data-c aria-label="Cor de ${esc(s.name)}" style="width:30px;height:26px;border:0;background:none;padding:0"><div class="grow t">${esc(s.name)}</div><button class="icon-btn" data-ren aria-label="Renomear ${esc(s.name)}">${ico("edit")}</button><button class="icon-btn" data-del aria-label="Excluir ${esc(s.name)}">${ico("trash")}</button></div>`).join("")}</div>` : `<div class="empty">Adicione suas matérias para organizar tudo por cor.</div>`}</div>
   <div class="card nogrow" style="display:flex;flex-direction:column;gap:12px;align-self:start"><h2>Preferências</h2>
     <label class="field"><span>Meta diária de estudo (minutos) · conta o cronômetro e as sessões da aba Tempo</span><input type="number" id="goal" min="10" max="960" value="${S.settings.goalMin}"></label>
@@ -3957,7 +3960,7 @@ VIEWS.dados = () => {
 };
 BIND.dados = v => {
   Cloud.paint();
-  $("#syncNow").onclick = async () => { Cloud.wait = 0; Cloud.offline = false; if (Cloud.db && !Cloud.unsub && !Cloud.off) Cloud.listen(); await Cloud.flush(); for (let t0 = Date.now(); Cloud.ready && pendingCount() && Date.now() - t0 < 5000;) await new Promise(r => setTimeout(r, 250)); toast(!Cloud.ready ? "A nuvem ainda não respondeu; tudo continua salvo neste aparelho" : pendingCount() ? "Enviando… as mudanças sobem assim que a nuvem confirmar" : "Tudo salvo na nuvem"); };
+  $("#syncNow").onclick = async () => { toast("Sincronizando…"); Cloud.wait = 0; Cloud.offline = false; if (Cloud.db && !Cloud.unsub && !Cloud.off) Cloud.listen(); await Cloud.flush(); for (let t0 = Date.now(); Cloud.ready && pendingCount() && Date.now() - t0 < 5000;) await new Promise(r => setTimeout(r, 250)); toast(!Cloud.ready ? "A nuvem ainda não respondeu; tudo continua salvo neste aparelho" : pendingCount() ? "Enviando… as mudanças sobem assim que a nuvem confirmar" : "Tudo salvo na nuvem"); };
   $("#exp").onclick = exportBackup;
   $("#copyExp").onclick = () => copyText(JSON.stringify(backupObj()), backupDone);
   bindAutoBk(v);

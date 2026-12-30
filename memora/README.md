@@ -16,7 +16,8 @@ https://claude.ai/artifact/464ZVG7AE2rmrE9AqHwnCr
 cd memora/testes
 npm install
 npx playwright install chromium   # só se o Chromium do Playwright ainda não estiver instalado
-node e2e.js all                   # ou: web | ipad | sync | limits | migra | extra | gerar | cartoes | pastas | organizar | horarios | prioridades | pendencias | simulados | redacao | novo
+node e2e.js all                   # ou: web | ipad | sync | limits | migra | extra | gerar | cartoes | pastas | organizar | horarios | prioridades | pendencias | simulados | redacao | novo | botoes
+node e2e.js botoes            # aperta todos os botões de todas as telas e janelas, no iPad e no celular
 node e2e.js ano                   # teste de carga: um ano de uso pesado (fora do "all")
 ```
 

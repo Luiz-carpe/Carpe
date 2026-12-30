@@ -338,6 +338,7 @@ async function scenarioExtra(browser, files) {
     if (which === "pendencias" || which === "all") await require("./pendencias").scenarioPendencias(browser);
     if (which === "simulados" || which === "all") await require("./simulados").scenarioSimulados(browser);
     if (which === "novo" || which === "all") await require("./novo").scenarioNovo(browser);
+    if (which === "botoes" || which === "all") await require("./botoes").scenarioBotoes(browser, process.argv[3] && process.argv[3].split("|"));
     if (which === "redacao" || which === "all") await require("./redacao").scenarioRedacao(browser, files);
     if (which === "ano") await require("./ano").scenarioAno(browser);   // teste de carga: um ano de uso pesado (não entra no "all")
   } catch (e) { R.fail.push("EXCEÇÃO GERAL: " + (e.stack || e)); console.log(e); }
