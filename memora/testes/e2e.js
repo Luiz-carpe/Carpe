@@ -1,4 +1,4 @@
-// Bateria completa: node e2e.js [web|ipad|sync|limits|migra|extra|gerar|cartoes|pastas|organizar|horarios|prioridades|pendencias|simulados|memoria|redacao|all|ano]
+// Bateria completa: node e2e.js [web|ipad|sync|limits|migra|extra|gerar|cartoes|pastas|organizar|horarios|prioridades|pendencias|simulados|memoria|mentor|redacao|all|ano]
 const fs = require("fs"); const path = require("path");
 const H = require("./harness"); const { Cloud, openDevice, reload, ev, cloudReady, settle, sleep, R, ok, section, step } = H;
 const { walkthrough, U } = require("./walkthrough");
@@ -19,7 +19,7 @@ async function makeFiles(browser) {
 const errorsOf = (dev, cloud) => [...dev.errors, ...cloud.events.filter(e => e.name === "error").map(e => e.msg)].filter(e => !/favicon|net::ERR/.test(e));
 async function shotAll(dev, prefix) {
   const u = U(dev); const over = [];
-  for (const r of ["painel", "missao", "pendencias", "tempo", "provas", "horarios", "simulados", "erros", "mapa", "flashcards", "ia", "estatisticas", "dados"]) {
+  for (const r of ["painel", "missao", "mentor", "pendencias", "tempo", "provas", "horarios", "simulados", "erros", "mapa", "flashcards", "ia", "estatisticas", "dados"]) {
     await ev(dev, r => { studyState = null; simOpen = null; simFolder = null; fcDeck = null; go(r); }, r); await sleep(250);
     const o = await ev(dev, () => document.documentElement.scrollWidth - innerWidth); if (o > 0) over.push(r + ":" + o);
     await dev.page.screenshot({ path: path.join(SHOTS, `${prefix}-${r}.png`) });
@@ -338,6 +338,7 @@ async function scenarioExtra(browser, files) {
     if (which === "pendencias" || which === "all") await require("./pendencias").scenarioPendencias(browser);
     if (which === "simulados" || which === "all") await require("./simulados").scenarioSimulados(browser);
     if (which === "memoria" || which === "all") await require("./memoria").scenarioMemoria(browser);
+    if (which === "mentor" || which === "all") await require("./mentor").scenarioMentor(browser);
     if (which === "novo" || which === "all") await require("./novo").scenarioNovo(browser);
     if (which === "botoes" || which === "all") await require("./botoes").scenarioBotoes(browser, process.argv[3] && process.argv[3].split("|"));
     if (which === "redacao" || which === "all") await require("./redacao").scenarioRedacao(browser, files);
