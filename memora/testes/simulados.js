@@ -166,6 +166,7 @@ async function scenarioSimulados(browser) {
     const C = await openDevice(browser, cloud, { device: "phone", name: "celular" }); C.touch = true;
     await cloudReady(C);
     await ev(C, ([f, id]) => { simFolder = f; simOpen = id; go("simulados"); }, [fd, sid]);
+    await sleep(900);   // espera a primeira sincronização redesenhar a tela
     await typeIn(C, 50, "c", "Genética mendeliana"); await tapR(C, 50, "e");
     await sleep(800);
     const q50 = await ev(C, id => ({ c: SIMS[id].q[50].c, r: SIMS[id].q[50].r, val: document.querySelector('[data-q="50"] [data-f="c"]')?.value }), sid);

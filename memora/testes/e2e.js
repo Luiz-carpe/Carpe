@@ -19,7 +19,7 @@ async function makeFiles(browser) {
 const errorsOf = (dev, cloud) => [...dev.errors, ...cloud.events.filter(e => e.name === "error").map(e => e.msg)].filter(e => !/favicon|net::ERR/.test(e));
 async function shotAll(dev, prefix) {
   const u = U(dev); const over = [];
-  for (const r of ["painel", "pendencias", "tempo", "provas", "horarios", "simulados", "erros", "flashcards", "ia", "estatisticas", "dados"]) {
+  for (const r of ["painel", "missao", "pendencias", "tempo", "provas", "horarios", "simulados", "erros", "mapa", "flashcards", "ia", "estatisticas", "dados"]) {
     await ev(dev, r => { studyState = null; simOpen = null; simFolder = null; fcDeck = null; go(r); }, r); await sleep(250);
     const o = await ev(dev, () => document.documentElement.scrollWidth - innerWidth); if (o > 0) over.push(r + ":" + o);
     await dev.page.screenshot({ path: path.join(SHOTS, `${prefix}-${r}.png`) });
@@ -55,9 +55,9 @@ async function scenarioIpad(browser, files) {
   let safe = false; try { const cdp = await P.context.newCDPSession(P.page); await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 24, bottom: 20, left: 0, right: 0 } }); safe = true; } catch {}
   await cloudReady(P);
   section("[ipad] aparência de app no iPad");
-  const m = await ev(P, () => ({ coarse: matchMedia("(pointer: coarse)").matches, rail: getComputedStyle(document.querySelector(".rail")).position, icon: document.querySelector(".icon-btn") ? 0 : -1, font: getComputedStyle(document.createElement("input")).fontSize }));
+  const m = await ev(P, () => ({ coarse: matchMedia("(pointer: coarse)").matches, rail: getComputedStyle(document.querySelector("#nav")).position, icon: document.querySelector(".icon-btn") ? 0 : -1, font: getComputedStyle(document.createElement("input")).fontSize }));
   ok(m.coarse, "iPad detectado como tela de toque");
-  ok(m.rail === "sticky", "no iPad em pé (834 px) a barra lateral fica visível");
+  ok(m.rail === "fixed", "no iPad em pé (834 px) a barra de seções fica visível embaixo");
   await walkthrough(P, files);
   section("[ipad] alvos de toque e campos");
   await ev(P, () => go("pendencias"));
@@ -74,10 +74,10 @@ async function scenarioIpad(browser, files) {
     section(`[${name}] layout`);
     const o = await shotAll(D, name); ok(!o.length, `sem rolagem lateral (${name}): ` + o.join(" "));
     if (dv !== "ipadLand") {
-      const nav = await ev(D, () => ({ pos: getComputedStyle(document.querySelector(".rail")).position, vis: [...document.querySelectorAll("#nav a, #nav .more")].filter(a => getComputedStyle(a).display !== "none").map(a => a.textContent.trim()) }));
-      ok(nav.pos === "fixed" && nav.vis.length === 5, "barra inferior com 4 abas + Mais: " + nav.vis.join(" | "));
-      const u = U(D); await u.go("dados"); ok(await ev(D, () => route === "dados"), "menu Mais leva para Dados");
-      await u.go("simulados"); ok(await ev(D, () => document.querySelector("#moreBtn").textContent.includes("Simulados")), "botão Mais mostra a seção atual");
+      const nav = await ev(D, () => ({ pos: getComputedStyle(document.querySelector("#nav")).position, vis: [...document.querySelectorAll("#nav a .lab")].map(a => a.textContent.trim()) }));
+      ok(nav.pos === "fixed" && nav.vis.length === 5, "barra inferior com 5 seções: " + nav.vis.join(" | "));
+      const u = U(D); await u.go("dados"); ok(await ev(D, () => route === "dados"), "Evolução leva para Dados");
+      await u.go("simulados"); ok(await ev(D, () => document.querySelector("#nav a.on").dataset.g === "erros" && document.querySelector("#subnav .on").textContent.includes("Simulados")), "a seção e a aba atuais ficam marcadas");
     }
     ok(errorsOf(D, cloud).length === 0, "sem erros: " + JSON.stringify(errorsOf(D, cloud).slice(0, 3)));
     await D.context.close();
@@ -142,7 +142,7 @@ async function scenarioSync(browser) {
   ok(await ev(B, () => S.tasks.some(t => t.text === "Offline 3") && !S.tasks.some(t => t.text === "Tarefa criada no iPad")), "depois de fechar e abrir sem internet, tudo continua no aparelho");
   cloud.setOffline("ipad", false);
   await ev(B, () => { Cloud.wait = 0; Cloud.offline = false; Cloud.flush(); });
-  await settle([A, B], 20000); await sleep(600);
+  await cloudReady(B); await settle([A, B], 20000); await sleep(600);   // sem esperar a reconexão, o teste às vezes media antes de subir
   ok(["Offline 1", "Offline 2", "Offline 3"].every(t => cloud.live("task").some(x => x.text === t)) && !cloud.live("task").some(x => x.text === "Tarefa criada no iPad"), "ao voltar a internet, subiu tudo (inclusive a exclusão)");
   ok(await ev(A, () => S.tasks.some(t => t.text === "Offline 2")), "PC recebeu as tarefas feitas offline no iPad");
 
@@ -337,6 +337,8 @@ async function scenarioExtra(browser, files) {
     if (which === "prioridades" || which === "all") await require("./prioridades").scenarioPrioridades(browser);
     if (which === "pendencias" || which === "all") await require("./pendencias").scenarioPendencias(browser);
     if (which === "simulados" || which === "all") await require("./simulados").scenarioSimulados(browser);
+    if (which === "novo" || which === "all") await require("./novo").scenarioNovo(browser);
+    if (which === "botoes" || which === "all") await require("./botoes").scenarioBotoes(browser, process.argv[3] && process.argv[3].split("|"));
     if (which === "redacao" || which === "all") await require("./redacao").scenarioRedacao(browser, files);
     if (which === "ano") await require("./ano").scenarioAno(browser);   // teste de carga: um ano de uso pesado (não entra no "all")
   } catch (e) { R.fail.push("EXCEÇÃO GERAL: " + (e.stack || e)); console.log(e); }

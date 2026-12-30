@@ -12,9 +12,10 @@ function U(dev) {
     async ok() { await u.tap(".ov [data-ok]"); },
     async waitFor(fn, arg, t = 8000) { await dev.frame.waitForFunction(fn, arg, { timeout: t }); },
     async go(r) {
-      const narrow = await ev(dev, () => innerWidth <= 760);
-      if (narrow && !["painel", "pendencias", "tempo", "flashcards"].includes(r)) { await u.tap("#moreBtn"); await u.tap(`.moregrid a[href="#${r}"]`); }
-      else await u.tap(`#nav a[href="#${r}"]`);
+      // barra de baixo (5 seções) e, dentro da seção, as abas internas; o foco em tela cheia fica por cima de tudo
+      if (await ev(dev, () => focusOn)) await u.tap('#focus [data-f="close"]');
+      if (await ev(dev, r => groupOf(r) !== groupOf(route), r)) await u.tap(await ev(dev, r => `#nav [data-g="${groupOf(r).id}"]`, r));
+      if (await ev(dev, r => route !== r, r)) await u.tap(`#subnav a[href="#${r}"]`);
       await u.waitFor(r => route === r && !document.querySelector(".ov"), r);
     },
     toast: async () => (await dev.app.locator(".toast").first().textContent().catch(() => "")) || "",
@@ -308,8 +309,8 @@ async function walkthrough(dev, files) {
   section(tag + "Estatísticas");
   await step("estatísticas", async () => {
     await u.go("estatisticas");
-    ok(await u.st(() => document.querySelectorAll("#view .chart .c").length >= 30), "gráficos de estudo");
-    await u.tap("#view .chart .c[title]"); ok(/\d/.test(await u.toast()), "tocar numa barra mostra o valor");
+    ok(await u.st(() => document.querySelectorAll("#view .tchart .tc").length === 14 && document.querySelectorAll("#view .cal [data-cday]").length >= 28), "gráficos de estudo");
+    await u.tap("#view .tchart .tc[title]"); ok(/\d/.test(await u.toast()), "tocar numa barra mostra o valor");
     await u.tap('#stTabs [data-t="simulados"]'); ok(await u.st(() => /Média de acertos/.test(document.querySelector("#view").textContent)), "aba Simulados");
     await u.tap("#view .chart.perf .c[data-sim]"); ok(await u.st(() => route === "simulados" && !!simOpen), "tocar no simulado do gráfico abre ele");
     await u.go("estatisticas"); await u.tap('#stTabs [data-t="estudo"]');
