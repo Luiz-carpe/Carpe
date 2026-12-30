@@ -27,10 +27,12 @@ async function scenarioNovo(browser) {
     await a.tap('[data-m="t-t1"] [data-mdone]'); ok(await a.st(() => S.tasks[0].status === "done"), "concluir na missão");
   });
   await step("tela inicial com os conteúdos de sempre", async () => {
-    const abas = { painel: ["Estudo hoje", "Pendências", "Cartões para hoje", "Próxima prova", "Hoje na agenda"], resumo: ["Matérias estudadas", "Últimos 7 dias"], pendencias: ["Pendentes", "Tempo gasto nas tarefas"], fracos: ["Pontos fracos", "Caderno de erros"] };
-    for (const r in abas) { await a.go(r); const t = await a.loc("#view").textContent(); const falta = abas[r].filter(x => !t.includes(x)); ok(!falta.length, r + (falta.length ? ": falta " + falta : "")); }
+    await a.go("painel"); await sleep(900); const txt = await a.loc("#view").textContent();
+    const falta = ["Estudo hoje", "Pendências", "Cartões para hoje", "Próxima prova", "Tempo de estudo", "Por matéria", "Prioridades", "Hoje na agenda", "Pontos fracos", "Tempo nas tarefas", "Caderno de erros", "Último simulado"].filter(x => !txt.includes(x)); ok(!falta.length, "tudo na mesma tela" + (falta.length ? ": falta " + falta : ""));
+    ok(await a.st(() => document.querySelector("#evoTrend .sub").textContent.startsWith(fmtHM(16200))), "gráfico de 7 dias soma 4h30");
+    await a.tap('[data-g2="mes"]'); ok(await a.st(() => document.querySelector("#evoTrend .sub").textContent.startsWith(fmtHM(21600)) && evo.gran === "dia"), "12 meses, sem mexer na Evolução"); await a.tap('[data-g2="d7"]');
     ok(await a.st(() => { const o = document.querySelector("#subnav .on").getBoundingClientRect(); return o.left >= 0 && o.right <= innerWidth; }), "a aba atual fica visível");
-    await a.go("painel"); await a.tap('[data-go="pendencias"]'); ok(await a.st(() => route === "pendencias"), "tocar num indicador abre a aba dele"); await a.go("painel");
+    await a.go("painel"); await a.tap('[data-go="pendencias"]'); ok(await a.st(() => route === "pendencias"), "tocar num indicador abre a tela dele"); await a.go("painel");
     await a.tap("#goFocus"); await sleep(600); ok(await a.st(() => focusOn), "Iniciar estudo abre o foco"); await a.tap('#focus [data-f="close"]'); await sleep(350);
   });
   await step("motivo do erro em um toque", async () => {
@@ -61,7 +63,7 @@ async function scenarioNovo(browser) {
     ok(await a.st(() => document.querySelectorAll("[data-hday]").length === (new Date(evo.year, 1, 29).getMonth() === 1 ? 366 : 365)), "um quadrado por dia do ano");
     ok(await a.st(() => { const d = new Date(2026, 5, 11, 1).getTime(); S.sessions.push({ id: "tm-x", subject: "Biologia", date: "2026-06-11", start: d - 7200000, dur: 7200 }); const r = [daySpans("2026-06-10"), daySpans("2026-06-11")]; S.sessions.pop(); return r.every(x => x.length === 1 && Math.abs(x[0].b - x[0].a - 1 / 24) < 1e-6); }), "sessão que passa da meia-noite aparece nos dois dias");
   });
-  await step("nada estoura a largura", async () => { for (const r of ["painel", "missao", "resumo", "fracos", "erros", "mapa", "estatisticas"]) { await a.go(r); ok(await a.st(() => document.documentElement.scrollWidth <= innerWidth), r); } });
+  await step("nada estoura a largura", async () => { for (const r of ["painel", "missao", "erros", "mapa", "estatisticas"]) { await a.go(r); ok(await a.st(() => document.documentElement.scrollWidth <= innerWidth), r); } });
   section("[ipad] cartões");
   await step("FSRS e filtros", async () => {
     ok(await a.st(() => { const c = g => { const x = { id: "x", front: "", back: "", reps: 0, lapses: 0, ivl: 0, ok: 0, bad: 0, due: 0 }; const n = schedule(x, g) || x; return Math.round(((n.due ?? x.due) - Date.now()) / 60000); }; const v = [0, 1, 2, 3].map(c); return v[0] < v[1] && v[1] < v[2] && v[2] < v[3]; }), "quanto melhor a lembrança, mais longe volta");

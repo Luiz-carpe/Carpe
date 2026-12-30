@@ -148,7 +148,7 @@ async function scenarioSimulados(browser) {
     ok(await u.st(() => document.querySelectorAll(".chart.perf .c[data-sim]").length >= 2), "estatísticas de simulados com o gráfico");
     await u.tap(`.chart.perf .c[data-sim="${sid}"]`);
     ok(await u.st(id => route === "simulados" && simOpen === id, sid), "tocar na barra abre o simulado");
-    await u.go("fracos");
+    await u.go("painel");
     ok(await u.st(() => /%/.test(document.querySelector("[data-opensim]")?.textContent || "")), "painel mostra o último simulado");
   });
   await step("excluir e desfazer (simulado e pasta)", async () => {
