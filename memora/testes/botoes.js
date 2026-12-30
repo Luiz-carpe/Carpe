@@ -70,10 +70,12 @@ const dados = () => {
   const gen = { name: "ENEM", model: "enem", level: "real", alts: 5, tier: "default", dur: 60, focus: "", desc: "", status: "pronto" };
   SIMS = { s1: mk("s1", "Simulado A", {}), g1: mk("g1", "Inédito", { gen, q: Array.from({ length: 4 }, (_, i) => ({ s: "Biologia", r: "", c: "Genética", n: "", qt: qt(i) })), qn: 4 }), g2: mk("g2", "Inédito feito", { gen, take: { done: true, spent: 900, finishedAt: now }, q: Array.from({ length: 4 }, (_, i) => ({ s: "Biologia", r: i ? "e" : "c", m: i ? "B" : "A", k: "A", c: "Genética", n: "", qt: qt(i) })), qn: 4 }) };
   S.memory = [{ id: "m1", k: "objetivo", t: "Quero Medicina na Famerp", by: "eu", at: now }, { id: "m2", k: "preferencia", t: "Prefere cartões curtos", by: "ia", at: now }];
+  const act = [{ k: "task", text: "20 questões de cinemática", subject: "Física", due: "", prio: "alta" }, { k: "block", day: 2, start: "16:00", end: "17:00", subject: "Física", title: "Física: ondas" }, { k: "cards", subject: "Física", topic: "Ondas" }, { k: "sim" }];
+  S.mentor = [{ id: "q1", by: "eu", t: "O que eu estudo agora?", at: now - 9 }, { id: "r1", by: "ia", t: "Comece por Física.", at: now - 8, acts: act }, { id: "r2", by: "ia", t: "Depois, revise.", at: now - 7, acts: [{ k: "focus", subject: "Física", min: 50 }, { k: "review" }] }];
   S.trash = []; trashAdd("card", "Cartão velho", { id: "zz" }); S.timer = Object.assign(S.timer, { running: false, acc: 0 }); CRAWL.save();
 };
 const TELAS = {
-  "Hoje": () => go("painel"), "Missão": () => { missOpen = "cards"; go("missao"); }, "Pendências": () => go("pendencias"), "Horários": () => go("horarios"),
+  "Hoje": () => go("painel"), "Missão": () => { missOpen = "cards"; go("missao"); }, "Mentor": () => go("mentor"), "Mentor, começo": () => { S.mentor = []; go("mentor"); }, "Mentor sem resposta": () => { S.mentor = S.mentor.slice(0, 1); go("mentor"); }, "Pendências": () => go("pendencias"), "Horários": () => go("horarios"),
   "Flashcards": () => go("flashcards"), "Pasta": () => { fcDeck = "d1"; go("flashcards"); }, "Subpasta": () => { fcDeck = "d2"; go("flashcards"); }, "Selecionar cartões": () => { fcDeck = "d1"; fcSel = new Set(["c1"]); go("flashcards"); },
   "Estudar": () => { go("flashcards"); startStudy(null); }, "Estudar, verso": () => { go("flashcards"); startStudy(null); studyState.shown = true; render(); }, "Organizar": () => { go("flashcards"); openOrganizer("d1"); },
   "Tempo": () => go("tempo"), "Tempo contando": () => { go("tempo"); startTimer("Física"); render(); }, "Foco": () => { go("painel"); openFocus(); }, "Foco contando": () => { go("painel"); openFocus({ subject: "Física", min: 25, start: true }); },

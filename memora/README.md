@@ -16,7 +16,7 @@ https://claude.ai/artifact/464ZVG7AE2rmrE9AqHwnCr
 cd memora/testes
 npm install
 npx playwright install chromium   # só se o Chromium do Playwright ainda não estiver instalado
-node e2e.js all                   # ou: web | ipad | sync | limits | migra | extra | gerar | cartoes | pastas | organizar | horarios | prioridades | pendencias | simulados | memoria | redacao | novo | botoes
+node e2e.js all                   # ou: web | ipad | sync | limits | migra | extra | gerar | cartoes | pastas | organizar | horarios | prioridades | pendencias | simulados | memoria | mentor | redacao | novo | botoes
 node e2e.js botoes            # aperta todos os botões de todas as telas e janelas, no iPad e no celular
 node e2e.js ano                   # teste de carga: um ano de uso pesado (fora do "all")
 ```
@@ -26,6 +26,7 @@ node e2e.js ano                   # teste de carga: um ano de uso pesado (fora d
 Cinco seções na barra de baixo: Hoje, Estudar, Erros, Mapa e Evolução. As telas antigas são abas dentro delas.
 
 - **Hoje:** dashboard com tudo junto: indicadores, tempo de estudo por matéria, prioridades, agenda, pontos fracos, tempo nas tarefas, caderno de erros e último simulado.
+- **Mentor**, aba dentro de Hoje: conversa que orienta os estudos com os dados do app (veja abaixo).
 - **Missão**, aba dentro de Hoje: uma fila montada com pendências, cartões que vencem, horários, prioridade dos vestibulares e
   erros sem motivo. O resto se conclui sozinho quando o trabalho é feito.
 - **Foco em tela cheia:** usa o mesmo cronômetro da aba Foco e tempo.
@@ -163,11 +164,27 @@ Memora IA › Memória.
   atualizar o que ela guardou, nunca o que o aluno escreveu. Cada item aprendido gera um aviso com Desfazer, e o que
   foi apagado não volta sozinho enquanto estiver na lixeira.
 - **Dados do app:** próximas provas, matérias e assuntos com mais erros e últimos simulados, montados na hora.
-- **Onde entra:** criação de cartões, rotina, análise de simulado, explicação de cartão e resolução de questão. Não
+- **Onde entra:** mentor, criação de cartões, rotina, análise de simulado, explicação de cartão e resolução de questão. Não
   entra na transcrição de fotos, na organização de cartões nem na criação de simulados, que imitam a prova real.
 - **Redação:** a correção recebe o que foi pedido para melhorar nas 2 últimas correções, sem as notas antigas.
 - **Dados:** `S.memory`, bloco `mem.0`, até 100 itens de 300 caracteres, com até 6.000 caracteres por pedido.
   `settings.memOff` desliga tudo e `settings.memNoAuto` impede a IA de guardar sozinha.
+
+## Mentor
+
+Em Hoje › Mentor. Conversa com a IA sobre o que priorizar, rotina, ritmo, simulados e erros.
+
+- **O que ele recebe:** `mentFacts()` monta na hora provas, tempo de estudo em 7 dias e nos 7 anteriores, rotina e quanto
+  dela foi cumprido, pendências, cartões, prioridades com o peso da prova, motivos dos erros, simulados e notas de
+  redação. Vão junto a memória da IA e as últimas 14 mensagens. Desligar a memória não desliga esses dados.
+- **Minha ficha:** provas que o aluno quer prestar, como funciona o colégio e a rotina pessoal (`settings.ficha`, até 2.000
+  caracteres por campo). Vai em toda conversa e na rotina com IA. O que ele contar na conversa pode ir para a ficha com um toque.
+- **Sugestões:** pendência, bloco na rotina, foco, cartões, revisão e simulado. O app confere cada uma e nada muda até o
+  aluno tocar. Pendência e bloco têm Desfazer e avisam quando batem com outro horário.
+- **Cobrança:** o que foi aceito fica marcado com `from: "mentor"`, e ele vê o que foi feito nos últimos 21 dias.
+- **Sem IA:** a tela inicial da conversa mostra prova, tempo da semana e maior prioridade, calculados no aparelho.
+- **Se o app fechar no meio:** a pergunta fica salva e aparece "Tentar de novo".
+- **Dados:** `S.mentor`, bloco `msg.0`, com as 40 mensagens mais recentes. "Nova conversa" manda a antiga para a lixeira.
 
 ## Como os dados são salvos
 
