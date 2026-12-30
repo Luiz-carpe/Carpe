@@ -16,7 +16,7 @@ https://claude.ai/artifact/464ZVG7AE2rmrE9AqHwnCr
 cd memora/testes
 npm install
 npx playwright install chromium   # só se o Chromium do Playwright ainda não estiver instalado
-node e2e.js all                   # ou: web | ipad | sync | limits | migra | extra | gerar | cartoes | pastas | organizar | horarios | prioridades | pendencias | simulados | redacao | novo | botoes
+node e2e.js all                   # ou: web | ipad | sync | limits | migra | extra | gerar | cartoes | pastas | organizar | horarios | prioridades | pendencias | simulados | memoria | redacao | novo | botoes
 node e2e.js botoes            # aperta todos os botões de todas as telas e janelas, no iPad e no celular
 node e2e.js ano                   # teste de carga: um ano de uso pesado (fora do "all")
 ```
@@ -153,6 +153,21 @@ O pedido em andamento também fica guardado na nuvem. Se o app fechar no meio (n
 e o Memora reabre do zero), a criação continua sozinha quando o aluno volta. Se outro aparelho assumir o pedido,
 o primeiro não salva os mesmos cartões de novo. Pedidos com fotos ou PDF pedem para anexar de novo, porque os
 arquivos não ficam guardados.
+
+## Memória da IA
+
+A IA não lembra de um pedido para o outro. Por isso o app guarda o que importa e envia junto nos pedidos. Fica em
+Memora IA › Memória.
+
+- **Guardado:** frases que o aluno escreve e até 2 por pedido que a IA aprende (campo `memoria` na resposta). A IA pode
+  atualizar o que ela guardou, nunca o que o aluno escreveu. Cada item aprendido gera um aviso com Desfazer, e o que
+  foi apagado não volta sozinho enquanto estiver na lixeira.
+- **Dados do app:** próximas provas, matérias e assuntos com mais erros e últimos simulados, montados na hora.
+- **Onde entra:** criação de cartões, rotina, análise de simulado, explicação de cartão e resolução de questão. Não
+  entra na transcrição de fotos, na organização de cartões nem na criação de simulados, que imitam a prova real.
+- **Redação:** a correção recebe o que foi pedido para melhorar nas 2 últimas correções, sem as notas antigas.
+- **Dados:** `S.memory`, bloco `mem.0`, até 100 itens de 300 caracteres, com até 6.000 caracteres por pedido.
+  `settings.memOff` desliga tudo e `settings.memNoAuto` impede a IA de guardar sozinha.
 
 ## Como os dados são salvos
 

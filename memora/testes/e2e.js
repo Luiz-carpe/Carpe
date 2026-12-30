@@ -1,4 +1,4 @@
-// Bateria completa: node e2e.js [web|ipad|sync|limits|migra|extra|gerar|cartoes|pastas|organizar|horarios|prioridades|pendencias|simulados|redacao|all|ano]
+// Bateria completa: node e2e.js [web|ipad|sync|limits|migra|extra|gerar|cartoes|pastas|organizar|horarios|prioridades|pendencias|simulados|memoria|redacao|all|ano]
 const fs = require("fs"); const path = require("path");
 const H = require("./harness"); const { Cloud, openDevice, reload, ev, cloudReady, settle, sleep, R, ok, section, step } = H;
 const { walkthrough, U } = require("./walkthrough");
@@ -337,6 +337,7 @@ async function scenarioExtra(browser, files) {
     if (which === "prioridades" || which === "all") await require("./prioridades").scenarioPrioridades(browser);
     if (which === "pendencias" || which === "all") await require("./pendencias").scenarioPendencias(browser);
     if (which === "simulados" || which === "all") await require("./simulados").scenarioSimulados(browser);
+    if (which === "memoria" || which === "all") await require("./memoria").scenarioMemoria(browser);
     if (which === "novo" || which === "all") await require("./novo").scenarioNovo(browser);
     if (which === "botoes" || which === "all") await require("./botoes").scenarioBotoes(browser, process.argv[3] && process.argv[3].split("|"));
     if (which === "redacao" || which === "all") await require("./redacao").scenarioRedacao(browser, files);

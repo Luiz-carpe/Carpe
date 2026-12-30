@@ -69,6 +69,7 @@ const dados = () => {
   const mk = (id, name, x) => Object.assign({ id, folder: "f1", name, date: k(-3), qn: 8, dur: 60, q: Array.from({ length: 8 }, (_, i) => q(i)), createdAt: now, updatedAt: now, files: [], notes: "" }, x);
   const gen = { name: "ENEM", model: "enem", level: "real", alts: 5, tier: "default", dur: 60, focus: "", desc: "", status: "pronto" };
   SIMS = { s1: mk("s1", "Simulado A", {}), g1: mk("g1", "Inédito", { gen, q: Array.from({ length: 4 }, (_, i) => ({ s: "Biologia", r: "", c: "Genética", n: "", qt: qt(i) })), qn: 4 }), g2: mk("g2", "Inédito feito", { gen, take: { done: true, spent: 900, finishedAt: now }, q: Array.from({ length: 4 }, (_, i) => ({ s: "Biologia", r: i ? "e" : "c", m: i ? "B" : "A", k: "A", c: "Genética", n: "", qt: qt(i) })), qn: 4 }) };
+  S.memory = [{ id: "m1", k: "objetivo", t: "Quero Medicina na Famerp", by: "eu", at: now }, { id: "m2", k: "preferencia", t: "Prefere cartões curtos", by: "ia", at: now }];
   S.trash = []; trashAdd("card", "Cartão velho", { id: "zz" }); S.timer = Object.assign(S.timer, { running: false, acc: 0 }); CRAWL.save();
 };
 const TELAS = {
@@ -76,7 +77,7 @@ const TELAS = {
   "Flashcards": () => go("flashcards"), "Pasta": () => { fcDeck = "d1"; go("flashcards"); }, "Subpasta": () => { fcDeck = "d2"; go("flashcards"); }, "Selecionar cartões": () => { fcDeck = "d1"; fcSel = new Set(["c1"]); go("flashcards"); },
   "Estudar": () => { go("flashcards"); startStudy(null); }, "Estudar, verso": () => { go("flashcards"); startStudy(null); studyState.shown = true; render(); }, "Organizar": () => { go("flashcards"); openOrganizer("d1"); },
   "Tempo": () => go("tempo"), "Tempo contando": () => { go("tempo"); startTimer("Física"); render(); }, "Foco": () => { go("painel"); openFocus(); }, "Foco contando": () => { go("painel"); openFocus({ subject: "Física", min: 25, start: true }); },
-  "IA": () => go("ia"), "IA importar": () => openImport("d1"), "Erros": () => go("erros"),
+  "IA": () => go("ia"), "IA importar": () => openImport("d1"), "IA memória": () => { go("ia"); iaTab = "memoria"; render(); document.querySelectorAll("details").forEach(d => d.open = true); }, "Erros": () => go("erros"),
   "Simulados": () => go("simulados"), "Pasta de simulados": () => { simFolder = "f1"; go("simulados"); }, "Simulado": () => { simFolder = "f1"; simOpen = "s1"; go("simulados"); }, "Inédito": () => { simFolder = "f1"; simOpen = "g1"; go("simulados"); }, "Inédito feito": () => { simFolder = "f1"; simOpen = "g2"; go("simulados"); },
   "Prova": () => { simFolder = "f1"; simOpen = simTake = "g1"; takeMode = "q"; takeIdx = 1; go("simulados"); }, "Folha": () => { simFolder = "f1"; simOpen = simTake = "g1"; takeMode = "sheet"; go("simulados"); }, "Criar simulado": () => { go("simulados"); document.querySelector("#genNew").click(); },
   "Mapa": () => go("mapa"), "Provas": () => go("provas"), "Evolução": () => go("estatisticas"), "Evolução, simulados": () => { statTab = "simulados"; go("estatisticas"); }, "Dados": () => { go("dados"); document.querySelectorAll("details").forEach(d => d.open = true); }
