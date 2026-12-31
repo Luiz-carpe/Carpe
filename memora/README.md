@@ -1,6 +1,6 @@
 # Memora
 
-Organizador de estudos para vestibular (pendências, cronômetro e Pomodoro, provas, horários,
+Organizador de estudos para vestibular (plano do ano, pendências, cronômetro e Pomodoro, provas, horários,
 simulados, caderno de erros, flashcards com repetição espaçada e IA). Roda como artefato no Claude:
 https://claude.ai/artifact/464ZVG7AE2rmrE9AqHwnCr
 
@@ -16,7 +16,7 @@ https://claude.ai/artifact/464ZVG7AE2rmrE9AqHwnCr
 cd memora/testes
 npm install
 npx playwright install chromium   # só se o Chromium do Playwright ainda não estiver instalado
-node e2e.js all                   # ou: web | ipad | sync | limits | migra | extra | gerar | cartoes | pastas | organizar | horarios | prioridades | pendencias | simulados | memoria | mentor | redacao | novo | botoes
+node e2e.js all                   # ou: web | ipad | sync | limits | migra | extra | gerar | cartoes | pastas | organizar | horarios | prioridades | pendencias | simulados | memoria | mentor | redacao | novo | plano | botoes
 node e2e.js botoes            # aperta todos os botões de todas as telas e janelas, no iPad e no celular
 node e2e.js ano                   # teste de carga: um ano de uso pesado (fora do "all")
 ```
@@ -28,7 +28,8 @@ Cinco seções na barra de baixo: Hoje, Estudar, Erros, Mapa e Evolução. As te
 - **Hoje:** dashboard com tudo junto: indicadores, tempo de estudo por matéria, prioridades, agenda, pontos fracos, tempo nas tarefas, caderno de erros e último simulado.
 - **Mentor**, aba dentro de Hoje: conversa que orienta os estudos com os dados do app (veja abaixo).
 - **Missão**, aba dentro de Hoje: uma fila montada com pendências, cartões que vencem, horários, prioridade dos vestibulares e
-  erros sem motivo. O resto se conclui sozinho quando o trabalho é feito.
+  erros sem motivo. O resto se conclui sozinho quando o trabalho é feito. Com um plano do ano, a fila segue os blocos da semana.
+- **Plano**, aba dentro de Hoje: fases, semanas, assuntos, livros e provas do ano (veja abaixo).
 - **Foco em tela cheia:** usa o mesmo cronômetro da aba Foco e tempo.
 - **Motivo do erro em um toque**, no caderno (`reasonAt` guarda quando foi classificado).
 - **Mapa da prova:** tamanho do círculo é o peso da matéria na nota; o anel é o acerto nos simulados.
@@ -41,11 +42,34 @@ Cinco seções na barra de baixo: Hoje, Estudar, Erros, Mapa e Evolução. As te
 Os cartões usam o FSRS-6 com os pesos padrão e retenção de 90% (`d` dificuldade, `s` estabilidade, `last` última
 revisão). Cartões antigos entram a partir do intervalo que já tinham, sem perder o progresso.
 
+## Plano do ano
+
+Em Hoje › Plano. "Criar plano" divide um período em semanas de segunda a domingo. Cada semana tem tipo (normal, leve,
+prova, férias ou folga), rotina de horários, assuntos sugeridos, livros, redações, simulado e marcos. Tudo é opcional: sem
+plano, o app funciona como antes.
+
+- **Rotinas:** um bloco dos Horários pode valer só em algumas rotinas (`sets`) e ter um papel no plano (`role`: aula, revisão,
+  foco, redação, simulado, correção, cartões, livro, treino, tempo livre…). O papel decide o texto e o botão do bloco na
+  Missão. `blocksOn(data)` diz o que vale num dia: dia livre, dia de prova e o dia seguinte à prova tiram os blocos da rotina.
+- **Meta do dia:** é a soma dos blocos de estudo daquele dia (`goalOn`). Dia sem bloco de estudo é descanso e não quebra a
+  sequência. Em "Ajustar plano" ou na própria meta dá para voltar à meta fixa.
+- **Foco da semana:** a matéria dos blocos de foco sai dos dois últimos simulados corrigidos, com o peso da prova, e as
+  matérias principais voltam pelo menos a cada duas semanas. Com menos de dois simulados, é estudo geral. O aluno decide.
+- **Tempo:** começar um bloco pela Missão liga o cronômetro com a duração dele, e com 80% do tempo registrado o bloco se marca
+  sozinho. Marcar sem cronômetro oferece somar as horas, com um toque.
+- **Mudar de ideia:** assuntos passam para a semana seguinte, duas semanas trocam de conteúdo e, quando a data de uma prova
+  muda, o app oferece levar a semana de prova junto. Tudo tem Desfazer.
+- **Provas:** podem ter mais de um dia (`until`), horário e data estimada (`est`), que aparece marcada até sair o edital.
+- **Pendências agendadas:** com "Só aparece a partir de" (`start`), a pendência fica fora das contagens e da Missão até a data.
+- **Mira:** cada fase pode mirar numa prova ou na média ponderada do plano (`mix`), e o Mapa e as prioridades acompanham.
+- **Dados:** `S.plan`, itens pequenos nos blocos `plan.0` a `plan.3`, para dois aparelhos mexerem em semanas diferentes sem se
+  atropelar. O formato está no começo do módulo, no `index.html`.
+
 ## Simulados inéditos com IA
 
 Em Simulados, "Criar simulado inédito" abre um formulário com:
 
-- a prova que o simulado imita (ENEM, Fuvest, Unicamp, Unesp, UERJ, FAMERP ou outra, descrita pelo aluno);
+- a prova que o simulado imita (ENEM, Fuvest, Unicamp, Unesp, UERJ, FAMERP, UFG, UFU ou outra, descrita pelo aluno);
 - a dificuldade (igual à prova real, fácil, médio, difícil ou nível Medicina);
 - quantas questões por disciplina (atalhos: prova completa, metade, 20 ou 10), o tempo de prova, 4 ou 5
   alternativas, a proposta de redação e os conteúdos em que focar;
@@ -136,7 +160,7 @@ A rotina se repete toda semana, então a marca é guardada pela data daquele dia
 - **De onde vêm os erros:** questões erradas, em branco ou acertadas no chute nos simulados, caderno de erros e
   cartões com pelo menos um erro. A mesma questão no simulado e no caderno conta uma vez. Erro revisado pesa menos.
 - **Ordem das matérias:** proporção de erros vezes o peso da matéria na prova escolhida em "Mirar em" (Famerp, ENEM,
-  Fuvest, Unesp ou a média). No automático, vale a próxima prova cadastrada.
+  Fuvest, Unesp, UFG, UFU, Unicamp, Unifesp ou a média). No automático, vale a fase do plano ou a próxima prova cadastrada.
 - **Ordem dos assuntos, dentro da matéria:** quantidade de erros vezes a frequência do assunto na prova. O que não
   está nos levantamentos fica com peso neutro.
 - **Pesos e fontes:** ficam em `AIMS` e `TOPICS`, no `index.html`, e as fontes aparecem na janela. O campo `est` diz o
@@ -179,7 +203,7 @@ Em Hoje › Mentor. Conversa com a IA sobre o que priorizar, rotina, ritmo, simu
   redação. Vão junto a memória da IA e as últimas 14 mensagens. Desligar a memória não desliga esses dados.
 - **Minha ficha:** provas que o aluno quer prestar, como funciona o colégio e a rotina pessoal (`settings.ficha`, até 2.000
   caracteres por campo). Vai em toda conversa e na rotina com IA. O que ele contar na conversa pode ir para a ficha com um toque.
-- **Sugestões:** pendência, bloco na rotina, foco, cartões, revisão e simulado. O app confere cada uma e nada muda até o
+- **Sugestões:** pendência, bloco na rotina, foco, foco da semana no plano, cartões, revisão e simulado. O app confere cada uma e nada muda até o
   aluno tocar. Pendência e bloco têm Desfazer e avisam quando batem com outro horário.
 - **Cobrança:** o que foi aceito fica marcado com `from: "mentor"`, e ele vê o que foi feito nos últimos 21 dias.
 - **Sem IA:** a tela inicial da conversa mostra prova, tempo da semana e maior prioridade, calculados no aparelho.
