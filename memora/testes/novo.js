@@ -35,6 +35,13 @@ async function scenarioNovo(browser) {
     await a.go("painel"); await a.tap('[data-go="pendencias"]'); ok(await a.st(() => route === "pendencias"), "tocar num indicador abre a tela dele"); await a.go("painel");
     await a.tap("#goFocus"); await sleep(600); ok(await a.st(() => focusOn), "Iniciar estudo abre o foco"); await a.tap('#focus [data-f="close"]'); await sleep(350);
   });
+  await step("traçado do dia: estudado e planejado na hora certa", async () => {
+    await ev(A, () => { const d = new Date(), at = h => new Date(d.getFullYear(), d.getMonth(), d.getDate(), h).getTime(), k = dkey(), t = { ses: S.sessions, ag: S.agenda }; window.__volta = t;
+      S.sessions = [...t.ses, { id: "tm-tr", subject: "Biologia", date: k, start: at(9), dur: 3600 }, { id: "m-tr", subject: "Física", date: k, start: at(12), dur: 1800 }]; S.agenda = [{ id: "btr", day: todayWd(), start: "14:00", end: "16:00", subject: "Física", title: "Ondas" }]; go("painel"); render(); });
+    ok(await a.st(() => { const px = s => { const e = document.querySelectorAll(s); return e.length === 1 ? [parseFloat(e[0].style.left), parseFloat(e[0].style.width)] : []; }, perto = (x, y) => Math.abs(x - y) < .1, [l, w] = px(".trd"), [pl, pw] = px(".trp"); return perto(l, tracePos(540)) && perto(l + w, tracePos(600)) && perto(pl, tracePos(840)) && perto(pl + pw, tracePos(960)) && perto(parseFloat(document.querySelector("#trNow").style.left), tracePos(nowMin())); }), "só o estudo com hora real entra, das 9h às 10h, e o bloco das 14h às 16h fica em contorno");
+    await ev(A, () => { startTimer("Biologia"); S.timer.startedAt -= 12e5; render(); }); ok(await a.st(() => !!document.querySelector("#trNow.live") && (new Date().getHours() < 1 || !!document.querySelector("#trRun"))), "com o cronômetro ligado, o trecho de agora aparece");
+    await ev(A, () => { S.timer.running = false; S.timer.acc = 0; S.sessions = __volta.ses; S.agenda = __volta.ag; render(); });
+  });
   await step("motivo do erro em um toque", async () => {
     await a.go("erros"); await a.tap('[data-tri="conteudo"]').catch(async () => a.tap("[data-tri]")); await sleep(500);
     ok(await a.st(() => S.errors.filter(e => e.reason && e.reasonAt).length === 1 && missingReason().length === 1), "guarda o motivo e passa ao próximo");

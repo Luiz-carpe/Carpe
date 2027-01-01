@@ -37,6 +37,11 @@ Cinco seções na barra de baixo: Hoje, Estudar, Erros, Mapa e Evolução. As te
 - **Evolução:** semana atual comparada com a passada, tempo por matéria, calendário, linha do tempo do dia, mapa do
   ano e horário de estudo. Só compara a pessoa com ela mesma. Só o cronômetro (`tm-`) sabe a hora real; sessões
   registradas à mão aparecem como "sem horário".
+- **Traçado do dia** (`dayTrace`), no topo de Hoje: blocos planejados em contorno e estudo feito em cheio, na hora em que aconteceu,
+  com a linha de agora. Só entra o estudo com hora real (`tm-`).
+- **Visual:** uma família de letra (Archivo, com largura variável) e uma cor por seção (`--sec`, escolhida por `data-sec` no
+  `<html>`), usada no menu, na luz de fundo e no indicador de Hoje que leva até ela. Um indicador só fica todo colorido (`.hot`)
+  quando pede ação: pendência atrasada ou prova em até 7 dias.
 - **Animações:** objeto `Motion`. Com "Reduzir movimento" ligado no aparelho, nada se mexe.
 
 Os cartões usam o FSRS-6 com os pesos padrão e retenção de 90% (`d` dificuldade, `s` estabilidade, `last` última
