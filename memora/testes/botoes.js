@@ -1,6 +1,7 @@
 // Aperta todos os botões, links, seletores e linhas tocáveis de cada tela e janela, partindo sempre dos mesmos dados.
 // Acusa: erro no console, botão que não faz nada, botão coberto por outra coisa e tela que estoura a largura.
 const H = require("./harness"); const { Cloud, openDevice, ev, cloudReady, sleep, ok, section } = H;
+const { planoExemplo } = require("./plano");
 
 function install() {
   window.CRAWL = (() => {
@@ -12,7 +13,7 @@ function install() {
       document.querySelectorAll(".ov,.toast,.mv-ghost").forEach(x => x.remove()); if (focusOn) { document.querySelector("#focus")?.remove(); focusOn = false; document.querySelector(".app").inert = false; }
       GENRUN?.ctl?.abort(); simBusy = null; for (const k in S) delete S[k]; Object.assign(S, clone(snap.S)); CARDS = clone(snap.C); SIMS = clone(snap.M);
       studyState = orgState = fcDeck = fcSel = simFolder = simOpen = simTake = missOpen = null; takeRunning = null; simGen = null; fcSearch = fcState = taskSubj = ""; simFilter = "todas"; statTab = "estudo"; iaTab = "gerar"; iaTabNext = null; triSkip.clear();
-      errView = { status: "pendente", subject: "", reason: "", q: "" }; Object.assign(evo, { gran: "dia", subj: "", month: "", day: "", year: 0, heat: "estudo" }); Object.assign(dash, { gran: "d7", subj: "" }); IMP.done = null;
+      errView = { status: "pendente", subject: "", reason: "", q: "" }; Object.assign(evo, { gran: "dia", subj: "", month: "", day: "", year: 0, heat: "estudo" }); Object.assign(dash, { gran: "d7", subj: "" }); IMP.done = null; Object.assign(planV, { sem: "", books: false }); Object.assign(ag, { off: 0, day: -1, mode: "" }); schedOpen = false; blkSig = "";
       document.documentElement.classList.toggle("light", !!S.settings.light); document.activeElement?.blur?.();
     };
     const SEL = 'button,a[href],[role="button"],[role="checkbox"],select,input[type="checkbox"],input[type="radio"],[data-go],[data-blk],[data-hday],.c[title],.tc[title],summary,.item.click,.folder';
@@ -76,6 +77,9 @@ const dados = () => {
 };
 const TELAS = {
   "Hoje": () => go("painel"), "Missão": () => { missOpen = "cards"; go("missao"); }, "Mentor": () => go("mentor"), "Mentor, começo": () => { S.mentor = []; go("mentor"); }, "Mentor sem resposta": () => { S.mentor = S.mentor.slice(0, 1); go("mentor"); }, "Pendências": () => go("pendencias"), "Horários": () => go("horarios"),
+  "Plano vazio": () => go("plano"), "Plano": () => { CRAWL.plano(); go("plano"); }, "Plano, outra semana": () => { CRAWL.plano(); Object.assign(planV, { sem: "s2", books: true }); go("plano"); }, "Hoje com plano": () => { CRAWL.plano(); go("painel"); },
+  "Missão do plano": () => { CRAWL.plano(); missOpen = buildMission().find(m => m.type === "block" && !m.done)?.id; go("missao"); }, "Horários do plano, semana": () => { CRAWL.plano(); ag.mode = "semana"; go("horarios"); }, "Horários do plano, dia": () => { CRAWL.plano(); ag.mode = "dia"; go("horarios"); },
+  "Provas do plano": () => { CRAWL.plano(); go("provas"); }, "Pendências agendadas": () => { S.tasks[0].start = dayAdd(dkey(), 3); schedOpen = true; go("pendencias"); }, "Mentor com plano": () => { CRAWL.plano(); S.mentor = [{ id: "q1", by: "eu", t: "Foco?", at: 1 }, { id: "r1", by: "ia", t: "Assim.", at: 2, acts: [{ k: "week", sem: "s1", foco: { 0: { s: "Física", t: "Ondas" } } }] }]; go("mentor"); },
   "Flashcards": () => go("flashcards"), "Pasta": () => { fcDeck = "d1"; go("flashcards"); }, "Subpasta": () => { fcDeck = "d2"; go("flashcards"); }, "Selecionar cartões": () => { fcDeck = "d1"; fcSel = new Set(["c1"]); go("flashcards"); },
   "Estudar": () => { go("flashcards"); startStudy(null); }, "Estudar, verso": () => { go("flashcards"); startStudy(null); studyState.shown = true; render(); }, "Organizar": () => { go("flashcards"); openOrganizer("d1"); },
   "Tempo": () => go("tempo"), "Tempo contando": () => { go("tempo"); startTimer("Física"); render(); }, "Foco": () => { go("painel"); openFocus(); }, "Foco contando": () => { go("painel"); openFocus({ subject: "Física", min: 25, start: true }); },
@@ -91,7 +95,7 @@ async function scenarioBotoes(browser, only) {
     section(`[${device}] todos os botões de ${todas.length} telas`);
     const filas = [0, 1, 2].map(i => todas.filter((_, j) => j % 3 === i));
     await Promise.all(filas.map(async (fila, w) => {
-      const A = await openDevice(browser, new Cloud(), { device, name: device + w }); await cloudReady(A); await ev(A, install); await ev(A, dados);
+      const A = await openDevice(browser, new Cloud(), { device, name: device + w }); await cloudReady(A); await ev(A, install); await A.frame.evaluate(`CRAWL.plano = ${planoExemplo}`); await ev(A, dados);
       for (const t of fila) { if (only && !only.includes(t)) continue;
         const r = await A.frame.evaluate(`CRAWL.screen(${JSON.stringify(t)}, ${TELAS[t]})`); total += r.n; janelas += r.ov;
         ok(!r.bad.length, `${t}: ${r.n} botões, ${r.ov} janelas` + r.bad.map(b => "\n      - " + b).join(""));
